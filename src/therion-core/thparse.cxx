@@ -801,60 +801,31 @@ std::string thdecode_sql(std::string_view src)
   return result;
 }
 
-
-
-void thdecode_arg(std::string * dest, const char * src)
+std::string thdecode_arg(std::string_view src)
 {
-
-  size_t srcln = strlen(src), srcx;
-  unsigned char * srcp, * dstp;
-  
-//  unsigned num;
-  srcx = 0;
-  srcp = (unsigned char*) src;
-
-  // rychlo prescanuje, an nenajde whitespace, tak len skopiruje
-  bool quickcpy = true;
-  while (srcx < srcln) {
-    if (*srcp <= 32) {
-      quickcpy = false;
-      break;
-    }
-    srcp++;
-    srcx++;
-  }  
-  
-  if (quickcpy) {
-    dest->assign(src);
-    return;
+  // just return the input unchanged if there are no whitespace characters
+  if (std::ranges::none_of(src,
+        [](const char c){ return static_cast<unsigned char>(c) <= 32; }))
+  {
+    return std::string{src};
   }
-  
-  // zaciatocna uvodzovka
-  dest->resize(srcln * 8 + 3);  // check buffer size
-  srcx = 0;
-  srcp = (unsigned char*) src;
-  dstp = (unsigned char*) dest->c_str();
-  *dstp = '"';
-  dstp++;
-  while (srcx < srcln) {
-    if (*srcp == '"') {
-      *dstp = '"';
-      dstp++;
+
+  std::string result;
+  result.reserve(src.length());
+
+  result += '"';
+  for (const char c : src)
+  {
+    if (c == '"')
+    {
+      result += '"';
     }
-    *dstp = *srcp;  
-    srcx++;
-    srcp++;
-    dstp++;
+    result += c;
   }
-  // end destination string with 0
-  *dstp = '"';
-  dstp++;
-  *dstp = 0;
-  
+  result += '"';
+
+  return result;
 }
-
-
-
 
 void thparse_altitude(const char * src, double & altv, double & fixv)
 {

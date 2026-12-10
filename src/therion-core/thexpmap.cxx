@@ -228,8 +228,7 @@ void thexpmap::parse_options(int & argx, int nargs, char ** args)
       this->layout->set(thcmd_option_desc(TT_LAYOUT_COPY), &(args[argx]), this->cfgptr->cfg_file.get_cif_encoding(), 0); // = thdb.strstore(args[argx],true);
       this->layoutopts += " -layout ";
       thencode(&(this->cfgptr->bf1), args[argx], this->cfgptr->cfg_file.get_cif_encoding());
-      thdecode_arg(&(this->cfgptr->bf2), this->cfgptr->bf1.c_str());
-      this->layoutopts += this->cfgptr->bf2.c_str();
+      this->layoutopts += thdecode_arg(this->cfgptr->bf1);
       argx++;
       break;
 
@@ -283,9 +282,8 @@ void thexpmap::parse_layout_option(int & argx, int nargs, char ** args) {
 
   for (i = 0; i < o.nargs; i++) {
     thencode(&(this->cfgptr->bf1), args[argx], this->cfgptr->cfg_file.get_cif_encoding());
-    thdecode_arg(&(this->cfgptr->bf2), this->cfgptr->bf1.c_str());
     this->layoutopts += " ";
-    this->layoutopts += this->cfgptr->bf2.c_str();
+    this->layoutopts += thdecode_arg(this->cfgptr->bf1);
     argx++;
   }  
  

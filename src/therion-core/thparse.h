@@ -313,9 +313,7 @@ std::string thdecode_mp(std::string_view src);
 /**
  * Decode into argument string.
  */
- 
-void thdecode_arg(std::string * dest, const char * src);
-
+std::string thdecode_arg(std::string_view src);
 
 /**
  * Parse altitude value
