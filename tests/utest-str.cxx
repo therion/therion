@@ -128,3 +128,14 @@ TEST_CASE("thdecode_mp")
     CHECK(thdecode_mp("caf\xC3\xA9") == "caf\xC3\xA9");
     CHECK(thdecode_mp("caf\xC3\xA9\t\"x\"\nend") == "caf\xC3\xA9 \"&dtto&\"x\"&dtto&\" end");
 }
+
+TEST_CASE("thdecode_arg")
+{
+    CHECK(thdecode_arg("") == "");
+    CHECK(thdecode_arg("plain-argument") == "plain-argument");
+    CHECK(thdecode_arg("caf\xC3\xA9") == "caf\xC3\xA9");
+    CHECK(thdecode_arg("with space") == R"("with space")");
+    CHECK(thdecode_arg(R"(say "hello")") == R"("say ""hello""")");
+    CHECK(thdecode_arg("line\tbreak\n") == "\"line\tbreak\n\"");
+    CHECK(thdecode_arg("control\x01byte") == "\"control\x01byte\"");
+}

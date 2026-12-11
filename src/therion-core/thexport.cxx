@@ -134,8 +134,7 @@ void thexport::dump_header(FILE * xf)
 void thexport::dump_body(FILE * xf)
 {
   if (this->outpt_def) {
-    thdecode_arg(&(this->cfgptr->bf1), this->outpt);
-    fprintf(xf," -output %s",this->cfgptr->bf1.c_str());
+    fprintf(xf," -output %s", thdecode_arg(this->outpt).c_str());
   }  
 }
 
