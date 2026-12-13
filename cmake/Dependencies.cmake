@@ -4,10 +4,6 @@ if (CMAKE_CROSSCOMPILING)
     set(CMAKE_EXE_LINKER_FLAGS "-static")
 endif()
 
-if (BUILD_THERION OR BUILD_LOCH)
-    find_package(fmt REQUIRED)
-endif()
-
 # therion dependencies
 if (BUILD_THERION)
     include(PROJ)

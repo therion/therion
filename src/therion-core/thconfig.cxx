@@ -51,10 +51,9 @@
 #include <windows.h>
 #endif
 
-#include <fmt/format.h>
-
+#include <cstring>
 #include <format>
-
+#include <print>
 
 enum {
   TT_UNKNOWN_CFG, 
@@ -915,7 +914,7 @@ void thconfig::xth_save()
     }
     
     fprintf(cf,"set xth(th_exit_state) %d\n", therion_exit_state);
-    fmt::print(cf,"set xth(th_exit_number) {}\n\n", time(NULL));
+    std::print(cf,"set xth(th_exit_number) {}\n\n", time(NULL));
 
     // close config file
     fclose(cf);

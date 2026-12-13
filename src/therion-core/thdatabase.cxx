@@ -54,10 +54,10 @@
 #include "thparse.h"
 #include "therion.h"
 
-#include <fmt/ostream.h>
-
 #include <cstring>
 #include <format>
+#include <iostream>
+#include <print>
 
 const char * thlibrarydata_init_text =
 R"(/**
@@ -712,25 +712,25 @@ class thlookup * thdatabase::get_lookup(std::string_view gname)
 
 void thdatabase::self_print_library(std::ostream& out)
 {
-  fmt::print(out, "{}", thlibrarydata_init_text);
+  std::print(out, "{}", thlibrarydata_init_text);
 
   // print survey grades
-  fmt::print(out, "{}", thlibrarydata_grades_text);
+  std::print(out, "{}", thlibrarydata_grades_text);
   for (const auto& [name, grade]: this->grade_map) {
-    fmt::print(out, "\n\tpgrade = thdb.create<thgrade>(thobjectsrc(\"therion\",0));\n");
+    std::print(out, "\n\tpgrade = thdb.create<thgrade>(thobjectsrc(\"therion\",0));\n");
     grade->self_print_library(out);
-    fmt::print(out, "\tthdb.insert(std::move(pgrade));\n");
+    std::print(out, "\tthdb.insert(std::move(pgrade));\n");
   }
-  fmt::print(out, "}}\n\n");
+  std::print(out, "}}\n\n");
 
   // print map layouts
-  fmt::print(out, "{}", thlibrarydata_layouts_text);
+  std::print(out, "{}", thlibrarydata_layouts_text);
   for (const auto& [name, layout]: this->layout_map) {
-    fmt::print(out, "\n\tplayout = thdb.create<thlayout>(thobjectsrc(\"therion\",0));\n");
+    std::print(out, "\n\tplayout = thdb.create<thlayout>(thobjectsrc(\"therion\",0));\n");
     layout->self_print_library(out);
-    fmt::print(out, "\tthdb.insert(std::move(playout));\n");
+    std::print(out, "\tthdb.insert(std::move(playout));\n");
   }
-  fmt::print(out, "}}\n\n");
+  std::print(out, "}}\n\n");
   
 }
 

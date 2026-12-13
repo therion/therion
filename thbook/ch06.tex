@@ -27,7 +27,6 @@ If you want to compile Therion from source code and run it, you need
 * Python 3
 * PROJ library (\www{https://proj.org/}). Supported versions are
   6.3.1 and newer (except 7.0.0).
-* fmt (\www{https://github.com/fmtlib/fmt}).
 * Tcl/Tk 8.4.3 and newer (\www{https://www.tcl.tk}) with
   {\it BWidget} widget set  \hfil\break
   (\www{https://sourceforge.net/projects/tcllib/})
@@ -82,7 +81,6 @@ Installing dependencies on {\bf Ubuntu 26.04}:
   |ghostscript|
   |imagemagick|
   |lcdf-typetools|
-  |libfmt-dev|
   |libfreetype-dev|
   |libjpeg-dev|
   |libpng-dev|
@@ -104,7 +102,6 @@ Installing dependencies in {\bf Fedora 44}:
   |bwidget|
   |catch2-devel|
   |cmake|
-  |fmt-devel|
   |g++|
   |ImageMagick-c++-devel|
   |jbigkit-devel|
@@ -134,7 +131,6 @@ Installing dependencies in {\bf Arch Linux}:
   |catch2|
   |cmake|
   |fast_float|
-  |fmt|
   |freetype2|
   |ghostscript|
   |imagemagick|
@@ -156,7 +152,7 @@ Installing dependencies in {\bf termux} on {\bf Android}:
 
 {\rightskip 0pt plus 3cm
   |pkg install|
-  |clang cmake fmt ninja perl proj tcl texlive-bin|
+  |clang cmake ninja perl proj tcl texlive-bin|
 \par}
 Then run |termux-install-tl| to install additional texlive packages and
 |termux-setup-storage| to make Android data directories accessible from termux.

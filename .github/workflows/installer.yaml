@@ -36,7 +36,6 @@ jobs:
             mingw-w64-${{ matrix.config.arch }}-gcc
             mingw-w64-${{ matrix.config.arch }}-make
             mingw-w64-${{ matrix.config.arch }}-bwidget
-            mingw-w64-${{ matrix.config.arch }}-fmt
             mingw-w64-${{ matrix.config.arch }}-catch
             mingw-w64-${{ matrix.config.arch }}-imagemagick
             mingw-w64-${{ matrix.config.arch }}-libjxl

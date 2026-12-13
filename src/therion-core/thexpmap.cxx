@@ -74,10 +74,9 @@
 
 #include <Magick++/Image.h>
 
-#include <fmt/format.h>
-
 #include <cstring>
 #include <format>
+#include <print>
 
 namespace fs = std::filesystem;
 
@@ -3134,7 +3133,7 @@ thexpmap_xmps thexpmap::export_mp(thexpmapmpxs * out, class thscrap * scrap,
   if (out->layout->is_debug_stationnames() && (!dbg_stnms.empty())) {
     thexpmap_export_mp_bgif;
     for (const auto& str : dbg_stnms)
-      fmt::print(out->file, "{}\n", str);
+      std::print(out->file, "{}\n", str);
   }
   
   // nakoniec scrap name, ak mame zapnuty dany debug mod

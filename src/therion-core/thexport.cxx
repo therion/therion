@@ -41,7 +41,9 @@
 #include <fstream>
 #include <filesystem>
 #include <format>
-#include <fmt/ostream.h>
+#include <cstring>
+#include <iostream>
+#include <print>
 
 
 
@@ -215,7 +217,7 @@ bool thexport::check_crc() {
 
 		if (thcfg.crc_generate) {
 			std::ofstream crcof(std::format("{}.crc", file.fnm));
-      fmt::print(crcof, "{:08x}\n", actual_crc);
+      std::print(crcof, "{:08x}\n", actual_crc);
 			file.res = "OK";
       continue;
     }
