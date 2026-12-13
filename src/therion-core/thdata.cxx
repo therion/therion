@@ -2608,9 +2608,9 @@ void thdata::set_shot_attr(int nargs, char ** args, int argenc)
   if (strlen(args[ai]) == 0)
     throw thexception("empty attribute name not allowed");
   if (args[ai][0] == '_')
-    throw thexception(fmt::format("attribute name starting with '_' not allowed -- {}", args[ai]));
+    throw thexception(std::format("attribute name starting with '_' not allowed -- {}", args[ai]));
   if (!th_is_attr_name(args[ai]))
-    throw thexception(fmt::format("invalid characters in attribute name -- {}", args[ai]));
+    throw thexception(std::format("invalid characters in attribute name -- {}", args[ai]));
 
   std::string attrname = args[ai];
 
