@@ -40,7 +40,6 @@ target_link_libraries(loch PRIVATE
     ${VTK_LIBRARIES} 
     ${FREETYPE_LIBRARIES}
     $<$<BOOL:${WIN32}>:${CMAKE_CURRENT_BINARY_DIR}/loch.res>
-    fmt::fmt
 )
 add_dependencies(loch thversion)
 if (WIN32)

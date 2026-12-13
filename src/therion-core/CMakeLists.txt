@@ -27,7 +27,6 @@ target_link_libraries(therion-core PUBLIC
     poly2tri
     common-utils
     QuickHull
-    fmt::fmt
     ImageMagick::Magick++
     $<$<PLATFORM_ID:Android>:log>
 )
