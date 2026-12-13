@@ -29,8 +29,8 @@
 #include "thlogfile.h"
 #include "therion.h"
 
-#include <fmt/format.h>
-
+#include <format>
+#include <print>
 #include <string.h>
 
 const char * logfilemode = "w";
@@ -70,7 +70,7 @@ void thlogfile::open_file()
   }
   
   if (should_warn)
-    thwarning(fmt::format("can't open log file for output -- {}",this->get_file_name()));
+    thwarning(std::format("can't open log file for output -- {}",this->get_file_name()));
 }
 
 
@@ -89,7 +89,7 @@ void thlogfile::print(std::string_view msg)
     if (!this->is_open)
       this->open_file();
     if (this->is_open) {
-      fmt::print(this->fileh, "{}", msg);
+      std::print(this->fileh, "{}", msg);
       if (std::fflush(this->fileh) != 0)
         this->log_error();
     }

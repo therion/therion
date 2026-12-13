@@ -42,12 +42,13 @@
 #include "thparse.h"
 #include "therion.h"
 
-#include <fmt/ostream.h>
-
 #include <string.h>
 #include <filesystem>
 #include <algorithm>
 #include <cassert>
+#include <format>
+#include <print>
+#include <iostream>
 
 namespace fs = std::filesystem;
 
@@ -361,18 +362,18 @@ void thlayout_parse_scale(double * scale,char ** args) {
   int sv;
   thparse_double(sv,dv,args[0]);
   if (sv != TT_SV_NUMBER)
-    throw thexception(fmt::format("invalid number -- {}",args[0]));
+    throw thexception(std::format("invalid number -- {}",args[0]));
   if (dv <= 0.0)
-    throw thexception(fmt::format("positive number expected -- {}",args[0]));
+    throw thexception(std::format("positive number expected -- {}",args[0]));
   *scale = dv;
   thparse_double(sv,dv,args[1]);
   if (sv != TT_SV_NUMBER)
-    throw thexception(fmt::format("invalid number -- {}",args[1]));
+    throw thexception(std::format("invalid number -- {}",args[1]));
   if (dv <= 0.0)
-    throw thexception(fmt::format("positive number expected -- {}",args[1]));
+    throw thexception(std::format("positive number expected -- {}",args[1]));
   *scale /= dv;  
   if ((*scale > 1.000001e-1) || (*scale < 9.99999e-6))
-    throw thexception(fmt::format("scale out of range -- {} {}",args[0], args[1]));
+    throw thexception(std::format("scale out of range -- {} {}",args[0], args[1]));
 }
 
 void thlayout_parse_rotate(double & rotate, char * rotstr) {
@@ -387,11 +388,11 @@ void thlayout_parse_rotate(double & rotate, char * rotstr) {
     case 1:
       thparse_double(sv, rotate, args[0]);
       if (sv != TT_SV_NUMBER)
-        throw thexception(fmt::format("invalid rotate specification -- {}", rotstr));
+        throw thexception(std::format("invalid rotate specification -- {}", rotstr));
       rotate = atf.transform(rotate);
       break;
     default:
-      throw thexception(fmt::format("invalid rotate specification -- {}", rotstr));
+      throw thexception(std::format("invalid rotate specification -- {}", rotstr));
   }
 }
 
@@ -438,7 +439,7 @@ void thlayout::set(thcmd_option_desc cod, char ** args, int argenc, unsigned lon
       [[fallthrough]];
     default:
       if (cod.nargs > defcod.nargs)
-        throw thexception(fmt::format("too many arguments -- {}", args[defcod.nargs]));
+        throw thexception(std::format("too many arguments -- {}", args[defcod.nargs]));
   }
   
   switch (cod.id) {
@@ -456,7 +457,7 @@ void thlayout::set(thcmd_option_desc cod, char ** args, int argenc, unsigned lon
       switch(cod.id) {
         case 0:
           if (this->ccode == TT_LAYOUT_CODE_UNKNOWN) {
-            throw thexception(fmt::format("unknown option -- {}", *args));
+            throw thexception(std::format("unknown option -- {}", *args));
           }
           thencode(&(this->db->buff_enc), *args, argenc);
           last_line->line = this->db->strstore(this->db->buff_enc.c_str());
@@ -466,7 +467,7 @@ void thlayout::set(thcmd_option_desc cod, char ** args, int argenc, unsigned lon
         case TT_LAYOUT_SYMBOL_DEFAULTS:
           if (args != NULL) {
             if (!th_is_keyword(*args))
-              throw thexception(fmt::format("invalid keyword -- {}", args[0]));
+              throw thexception(std::format("invalid keyword -- {}", args[0]));
             thencode(&(this->db->buff_enc), *args, argenc);
             last_line->line = this->db->strstore(this->db->buff_enc.c_str());
           }
@@ -475,11 +476,11 @@ void thlayout::set(thcmd_option_desc cod, char ** args, int argenc, unsigned lon
         case TT_LAYOUT_SYMBOL_ASSIGN:
           last_line->smid = thsymbolset_get_id(args[0],args[1]);
           if (last_line->smid == -1)
-            throw thexception(fmt::format("unknown symbol specification -- {} {}", args[0], args[1]));
+            throw thexception(std::format("unknown symbol specification -- {} {}", args[0], args[1]));
           if (!thsymbolset_assign[last_line->smid])
-            throw thexception(fmt::format("symbol can not be assigned -- {} {}", args[0], args[1]));
+            throw thexception(std::format("symbol can not be assigned -- {} {}", args[0], args[1]));
           if (!th_is_keyword(args[2]))
-            throw thexception(fmt::format("invalid keyword -- {}", args[2]));
+            throw thexception(std::format("invalid keyword -- {}", args[2]));
           thencode(&(this->db->buff_enc), args[2], argenc);
           last_line->line = this->db->strstore(this->db->buff_enc.c_str());
           last_line->code = TT_LAYOUT_CODE_SYMBOL_ASSIGN;
@@ -497,19 +498,19 @@ void thlayout::set(thcmd_option_desc cod, char ** args, int argenc, unsigned lon
         case TT_LAYOUT_SYMBOL_HIDE:
           last_line->smid = thsymbolset_get_id(args[0],args[1]);
           if (last_line->smid == -1)
-            throw thexception(fmt::format("unknown symbol specification -- {} {}", args[0], args[1]));
+            throw thexception(std::format("unknown symbol specification -- {} {}", args[0], args[1]));
           last_line->code = TT_LAYOUT_CODE_SYMBOL_HIDE;
           break;
         case TT_LAYOUT_SYMBOL_SHOW:
           last_line->smid = thsymbolset_get_id(args[0],args[1]);
           if (last_line->smid == -1)
-            throw thexception(fmt::format("unknown symbol specification -- {} {}", args[0], args[1]));
+            throw thexception(std::format("unknown symbol specification -- {} {}", args[0], args[1]));
           last_line->code = TT_LAYOUT_CODE_SYMBOL_SHOW;
           break;
         case TT_LAYOUT_SYMBOL_COLOR:
           last_line->smid = thsymbolset_get_id(args[0],args[1]);
           if (last_line->smid == -1)
-            throw thexception(fmt::format("unknown symbol specification -- {} {}", args[0], args[1]));
+            throw thexception(std::format("unknown symbol specification -- {} {}", args[0], args[1]));
           last_line->sclr.parse(args[2]);
           last_line->code = TT_LAYOUT_CODE_SYMBOL_COLOR;
           break;
@@ -522,7 +523,7 @@ void thlayout::set(thcmd_option_desc cod, char ** args, int argenc, unsigned lon
         case TT_SV_NUMBER:
           dum_int = int(dum);
           if ((double(dum_int) != dum) || (dum_int < 0))
-            throw thexception(fmt::format("not an integer -- {}", args[1]));
+            throw thexception(std::format("not an integer -- {}", args[1]));
           break;
         case TT_SV_ALL:
           dum_int = -1;
@@ -531,7 +532,7 @@ void thlayout::set(thcmd_option_desc cod, char ** args, int argenc, unsigned lon
           dum_int = 0;
           break;   
         default:
-          throw thexception(fmt::format("invalid number or switch -- {}", args[1]));
+          throw thexception(std::format("invalid number or switch -- {}", args[1]));
       }
       this->survey_level = dum_int;
       this->def_survey_level = 2;
@@ -543,28 +544,28 @@ void thlayout::set(thcmd_option_desc cod, char ** args, int argenc, unsigned lon
         case TTL_MAPITEM_EXPLO_LENS:
           sv = thmatch_token(args[1],thtt_layout_lenstat);
           if (sv == TT_LAYOUT_LENSTAT_UNKNOWN)
-            throw thexception(fmt::format("invalid map-item explo-length switch -- {}",args[1]));
+            throw thexception(std::format("invalid map-item explo-length switch -- {}",args[1]));
           this->explo_lens = sv;
           this->def_explo_lens = 2;
           break;
         case TTL_MAPITEM_TOPO_LENS:
           sv = thmatch_token(args[1],thtt_layout_lenstat);
           if (sv == TT_LAYOUT_LENSTAT_UNKNOWN)
-            throw thexception(fmt::format("invalid map-item topo-length switch -- {}",args[1]));
+            throw thexception(std::format("invalid map-item topo-length switch -- {}",args[1]));
           this->topo_lens = sv;
           this->def_topo_lens = 2;
           break;
         case TTL_MAPITEM_CARTO_LENS:
           sv = thmatch_token(args[1],thtt_layout_lenstat);
           if (sv == TT_LAYOUT_LENSTAT_UNKNOWN)
-            throw thexception(fmt::format("invalid map-item carto-length switch -- {}",args[1]));
+            throw thexception(std::format("invalid map-item carto-length switch -- {}",args[1]));
           this->carto_lens = sv;
           this->def_carto_lens = 2;
           break;
         case TTL_MAPITEM_COPY_LENS:
           sv = thmatch_token(args[1],thtt_layout_lenstat);
           if (sv == TT_LAYOUT_LENSTAT_UNKNOWN)
-            throw thexception(fmt::format("invalid map-item copyright-length switch -- {}",args[1]));
+            throw thexception(std::format("invalid map-item copyright-length switch -- {}",args[1]));
           this->copy_lens = sv;
           this->def_copy_lens = 2;
           break;
@@ -577,7 +578,7 @@ void thlayout::set(thcmd_option_desc cod, char ** args, int argenc, unsigned lon
             case TT_SV_NUMBER:
               dum_int = int(dum);
               if ((double(dum_int) != dum) || (dum_int < 0))
-                throw thexception(fmt::format("not a non-negative integer -- {}", args[1]));
+                throw thexception(std::format("not a non-negative integer -- {}", args[1]));
               break;
             case TT_SV_ALL:
               dum_int = -1;
@@ -586,7 +587,7 @@ void thlayout::set(thcmd_option_desc cod, char ** args, int argenc, unsigned lon
               dum_int = 0;
               break;   
             default:
-              throw thexception(fmt::format("invalid number or switch -- {}", args[1]));
+              throw thexception(std::format("invalid number or switch -- {}", args[1]));
           }
           switch (sv2) {
             case TTL_MAPITEM_EXPLO:
@@ -608,7 +609,7 @@ void thlayout::set(thcmd_option_desc cod, char ** args, int argenc, unsigned lon
           }
           break;
         default:
-          throw thexception(fmt::format("unknown statistics -- {}", args[0]));
+          throw thexception(std::format("unknown statistics -- {}", args[0]));
       }
       break;
       
@@ -643,10 +644,10 @@ void thlayout::set(thcmd_option_desc cod, char ** args, int argenc, unsigned lon
         case TT_SV_NUMBER:
           dum_int = int(dum);
           if ((double(dum_int) != dum) || (dum_int < 0))
-            throw thexception(fmt::format("not a non-negative integer -- {}", args[0]));
+            throw thexception(std::format("not a non-negative integer -- {}", args[0]));
           break;
         default:
-          throw thexception(fmt::format("invalid number -- {}", args[0]));
+          throw thexception(std::format("invalid number -- {}", args[0]));
       }
       this->legend_columns = (unsigned) dum_int;
       this->def_legend_columns = 2;
@@ -683,10 +684,10 @@ void thlayout::set(thcmd_option_desc cod, char ** args, int argenc, unsigned lon
       for(sv2 = 0; sv2 < 5; sv2++) {
         thparse_double(sv,dum,args[sv2]);
         if ((sv != TT_SV_NUMBER) || (dum <= 0.0)) {
-          throw thexception(fmt::format("invalid font size -- {}", args[sv2]));
+          throw thexception(std::format("invalid font size -- {}", args[sv2]));
         } else {
           if ((sv2 > 0) && (dum < this->font_setup[sv2-1])) {
-            throw thexception(fmt::format("font size should be increasing by scale -- {}", args[sv2]));
+            throw thexception(std::format("font size should be increasing by scale -- {}", args[sv2]));
           }
           this->font_setup[sv2] = dum;
         }
@@ -705,7 +706,7 @@ void thlayout::set(thcmd_option_desc cod, char ** args, int argenc, unsigned lon
         case TT_LAYOUT_COLOR_LABELS:
           sv2 = thmatch_token(args[1], thtt_bool);
           if (sv2 == TT_UNKNOWN_BOOL)
-            throw thexception(fmt::format("invalid color labels switch (on|off expected) -- {}",args[1]));
+            throw thexception(std::format("invalid color labels switch (on|off expected) -- {}",args[1]));
           else {
             this->color_labels = (sv2 == TT_TRUE);
 	    this->def_color_labels = 2;
@@ -731,7 +732,7 @@ void thlayout::set(thcmd_option_desc cod, char ** args, int argenc, unsigned lon
           this->color_preview_above.parse(args[1]);
           break;
         default:
-        throw thexception(fmt::format("unknown color -- {}",args[0]));
+        throw thexception(std::format("unknown color -- {}",args[0]));
       }
       break;
     
@@ -750,7 +751,7 @@ void thlayout::set(thcmd_option_desc cod, char ** args, int argenc, unsigned lon
     case TT_LAYOUT_TRANSPARENCY:
       sv = thmatch_token(args[0],thtt_bool);
       if (sv == TT_UNKNOWN_BOOL)
-        throw thexception(fmt::format("invalid transparency switch -- {}",args[0]));
+        throw thexception(std::format("invalid transparency switch -- {}",args[0]));
       this->transparency = (sv == TT_TRUE);
       this->def_transparency = 2;
       break;
@@ -758,7 +759,7 @@ void thlayout::set(thcmd_option_desc cod, char ** args, int argenc, unsigned lon
     case TT_LAYOUT_SKETCHES:
       sv = thmatch_token(args[0],thtt_bool);
       if (sv == TT_UNKNOWN_BOOL)
-        throw thexception(fmt::format("invalid sketches switch -- {}",args[0]));
+        throw thexception(std::format("invalid sketches switch -- {}",args[0]));
       this->sketches = (sv == TT_TRUE);
       this->def_sketches = 2;
       break;
@@ -766,7 +767,7 @@ void thlayout::set(thcmd_option_desc cod, char ** args, int argenc, unsigned lon
     case TT_LAYOUT_LEGEND:
       sv = thmatch_token(args[0],thtt_layout_legend);
       if (sv == TT_LAYOUT_LEGEND_UNKNOWN)
-        throw thexception(fmt::format("invalid legend switch -- {}",args[0]));
+        throw thexception(std::format("invalid legend switch -- {}",args[0]));
       this->legend = sv;
       this->def_legend = 2;
       break;
@@ -774,7 +775,7 @@ void thlayout::set(thcmd_option_desc cod, char ** args, int argenc, unsigned lon
     case TT_LAYOUT_COLOR_LEGEND:
       sv = thmatch_token(args[0],thtt_layout_colorlegend);
       if (sv == TT_LAYOUT_COLORLEGEND_UNKNOWN)
-        throw thexception(fmt::format("invalid color-legend switch -- {}",args[0]));
+        throw thexception(std::format("invalid color-legend switch -- {}",args[0]));
       this->color_legend = sv;
       this->def_color_legend = 2;
       break;
@@ -782,7 +783,7 @@ void thlayout::set(thcmd_option_desc cod, char ** args, int argenc, unsigned lon
     case TT_LAYOUT_COLOR_MODEL:
       sv = thmatch_token(args[0],thtt_layoutclr_model);
       if (sv == TT_LAYOUTCLRMODEL_UNKNOWN)
-        throw thexception(fmt::format("invalid color-model switch -- {}",args[0]));
+        throw thexception(std::format("invalid color-model switch -- {}",args[0]));
       this->color_model = sv;
       this->def_color_model = 2;
       break;
@@ -805,7 +806,7 @@ void thlayout::set(thcmd_option_desc cod, char ** args, int argenc, unsigned lon
           this->def_color_profile_gray = 2;
     	  break;
       default:
-          throw thexception(fmt::format("invalid color-profile model -- {}",args[0]));
+          throw thexception(std::format("invalid color-profile model -- {}",args[0]));
       }
       break;
       
@@ -819,19 +820,19 @@ void thlayout::set(thcmd_option_desc cod, char ** args, int argenc, unsigned lon
 
       thparse_double(sv,this->map_header_x,args[0]);
       if (sv != TT_SV_NUMBER)
-        throw thexception(fmt::format("invalid number -- {}",args[0]));
+        throw thexception(std::format("invalid number -- {}",args[0]));
       if ((this->map_header_x < -100.0) || (this->map_header_x > 200.0))
-        throw thexception(fmt::format("number between 0.0 - 100.0 expected -- {}",args[0]));
+        throw thexception(std::format("number between 0.0 - 100.0 expected -- {}",args[0]));
 
       thparse_double(sv,this->map_header_y,args[1]);
       if (sv != TT_SV_NUMBER)
-        throw thexception(fmt::format("invalid number -- {}",args[1]));
+        throw thexception(std::format("invalid number -- {}",args[1]));
       if ((this->map_header_y < -100.0) || (this->map_header_y > 200.0))
-        throw thexception(fmt::format("number between 0.0 - 100.0 expected -- {}",args[1]));
+        throw thexception(std::format("number between 0.0 - 100.0 expected -- {}",args[1]));
 
       sv = thmatch_token(args[2],thtt_layout_map_header);
       if (sv == TT_LAYOUT_MAP_HEADER_UNKNOWN)
-        throw thexception(fmt::format("invalid map-header switch -- {}",args[2]));
+        throw thexception(std::format("invalid map-header switch -- {}",args[2]));
       this->map_header = sv;
       this->def_map_header = 2;
       break;
@@ -847,7 +848,7 @@ void thlayout::set(thcmd_option_desc cod, char ** args, int argenc, unsigned lon
     case TT_LAYOUT_DEBUG:
       sv = thmatch_token(args[0],thtt_layout_debug);
       if (sv == TT_LAYOUT_DEBUG_UNKNOWN)
-        throw thexception(fmt::format("invalid debug switch -- {}",args[0]));
+        throw thexception(std::format("invalid debug switch -- {}",args[0]));
       switch (sv) {
         case TT_LAYOUT_DEBUG_ALL:
           this->debug = TTLDBG_JOINS | TTLDBG_STATIONS | TTLDBG_SCRAPNAMES | TTLDBG_STATIONNAMES;
@@ -874,7 +875,7 @@ void thlayout::set(thcmd_option_desc cod, char ** args, int argenc, unsigned lon
     case TT_LAYOUT_LANG:
       sv = thlang_parse(args[0]);
       if (sv == THLANG_UNKNOWN)
-        throw thexception(fmt::format("language not supported -- {}",args[0]));
+        throw thexception(std::format("language not supported -- {}",args[0]));
       this->lang = sv;
       this->def_lang = 2;
       break;
@@ -887,7 +888,7 @@ void thlayout::set(thcmd_option_desc cod, char ** args, int argenc, unsigned lon
     case TT_LAYOUT_LAYERS:
       sv = thmatch_token(args[0],thtt_bool);
       if (sv == TT_UNKNOWN_BOOL)
-        throw thexception(fmt::format("invalid layers switch -- {}",args[0]));
+        throw thexception(std::format("invalid layers switch -- {}",args[0]));
       this->layers = (sv == TT_TRUE);
       this->def_layers = 2;
       break;
@@ -895,7 +896,7 @@ void thlayout::set(thcmd_option_desc cod, char ** args, int argenc, unsigned lon
     case TT_LAYOUT_GEOSPATIAL:
       sv = thmatch_token(args[0],thtt_bool);
       if (sv == TT_UNKNOWN_BOOL)
-        throw thexception(fmt::format("invalid geospatial switch -- {}",args[0]));
+        throw thexception(std::format("invalid geospatial switch -- {}",args[0]));
       this->geospatial = (sv == TT_TRUE);
       this->def_geospatial = 2;
       break;
@@ -903,7 +904,7 @@ void thlayout::set(thcmd_option_desc cod, char ** args, int argenc, unsigned lon
     case TT_LAYOUT_MAP_HEADER_BG:
       sv = thmatch_token(args[0],thtt_bool);
       if (sv == TT_UNKNOWN_BOOL)
-        throw thexception(fmt::format("invalid map-header-bg switch -- {}",args[0]));
+        throw thexception(std::format("invalid map-header-bg switch -- {}",args[0]));
       this->map_header_bg = (sv == TT_TRUE);
       this->def_map_header_bg = 2;
       break;
@@ -911,7 +912,7 @@ void thlayout::set(thcmd_option_desc cod, char ** args, int argenc, unsigned lon
     case TT_LAYOUT_OPACITY:
       thparse_double(sv,dum,args[0]);        
       if ((sv != TT_SV_NUMBER) || (dum < 0.0) || (dum > 100.0))
-        throw thexception(fmt::format("invalid opacity value -- {}", args[0]));
+        throw thexception(std::format("invalid opacity value -- {}", args[0]));
       this->opacity = dum / 100.0;
       this->def_opacity = 2;
       break;
@@ -919,7 +920,7 @@ void thlayout::set(thcmd_option_desc cod, char ** args, int argenc, unsigned lon
     case TT_LAYOUT_SURFACE_OPACITY:
       thparse_double(sv,dum,args[0]);        
       if ((sv != TT_SV_NUMBER) || (dum < 0.0) || (dum > 100.0))
-        throw thexception(fmt::format("invalid opacity value -- {}", args[0]));
+        throw thexception(std::format("invalid opacity value -- {}", args[0]));
       this->surface_opacity = dum / 100.0;
       this->def_surface_opacity = 2;
       break;
@@ -927,7 +928,7 @@ void thlayout::set(thcmd_option_desc cod, char ** args, int argenc, unsigned lon
     case TT_LAYOUT_SURFACE:
       sv = thmatch_token(args[0],thtt_layout_surface);
       if (sv == TT_LAYOUT_SURFACE_UNKNOWN)
-        throw thexception(fmt::format("invalid surface switch -- {}",args[0]));
+        throw thexception(std::format("invalid surface switch -- {}",args[0]));
       this->surface = sv;
       this->def_surface = 2;
       break;
@@ -935,7 +936,7 @@ void thlayout::set(thcmd_option_desc cod, char ** args, int argenc, unsigned lon
     case TT_LAYOUT_GRID_COORDS:
       sv = thmatch_token(args[0],thtt_layout_gridcoords);
       if (sv == TT_LAYOUT_GRIDCOORDS_UNKNOWN)
-        throw thexception(fmt::format("invalid grid-coords switch -- {}",args[0]));
+        throw thexception(std::format("invalid grid-coords switch -- {}",args[0]));
       this->grid_coords = sv;
       this->def_grid_coords = 2;
       break;
@@ -943,7 +944,7 @@ void thlayout::set(thcmd_option_desc cod, char ** args, int argenc, unsigned lon
     case TT_LAYOUT_NORTH:
       sv = thmatch_token(args[0],thtt_layout_north);
       if (sv == TT_LAYOUT_NORTH_UNKNOWN)
-        throw thexception(fmt::format("invalid north switch -- {}",args[0]));
+        throw thexception(std::format("invalid north switch -- {}",args[0]));
       this->north = sv;
       this->def_north = 2;
       break;
@@ -951,7 +952,7 @@ void thlayout::set(thcmd_option_desc cod, char ** args, int argenc, unsigned lon
     case TT_LAYOUT_SMOOTH_SHADING:
       sv = thmatch_token(args[0],thtt_layout_smoothshading);
       if (sv == TT_LAYOUT_SMOOTHSHADING_UNKNOWN)
-        throw thexception(fmt::format("invalid smooth-shading switch -- {}",args[0]));
+        throw thexception(std::format("invalid smooth-shading switch -- {}",args[0]));
       this->smooth_shading = sv;
       this->def_smooth_shading = 2;
       break;
@@ -959,7 +960,7 @@ void thlayout::set(thcmd_option_desc cod, char ** args, int argenc, unsigned lon
     case TT_LAYOUT_GRID:
       sv = thmatch_token(args[0],thtt_layout_grid);
       if (sv == TT_LAYOUT_GRID_UNKNOWN)
-        throw thexception(fmt::format("invalid grid switch -- {}",args[0]));
+        throw thexception(std::format("invalid grid switch -- {}",args[0]));
       this->grid = (char) sv;
       this->def_grid = 2;
       break;
@@ -971,14 +972,14 @@ void thlayout::set(thcmd_option_desc cod, char ** args, int argenc, unsigned lon
     case TT_LAYOUT_CODE:
       sv = thmatch_token(args[0],thtt_layout_code);
       if (sv == TT_LAYOUT_CODE_UNKNOWN)
-        throw thexception(fmt::format("invalid code switch -- {}",args[0]));
+        throw thexception(std::format("invalid code switch -- {}",args[0]));
       this->ccode = (char) sv;
       break;
       
     case TT_LAYOUT_PAGE_GRID:
       sv = thmatch_token(args[0],thtt_bool);
       if (sv == TT_UNKNOWN_BOOL)
-        throw thexception(fmt::format("invalid page-grid switch -- {}",args[0]));
+        throw thexception(std::format("invalid page-grid switch -- {}",args[0]));
       this->page_grid = (sv == TT_TRUE);
       this->def_page_grid = 2;
       break;
@@ -987,13 +988,13 @@ void thlayout::set(thcmd_option_desc cod, char ** args, int argenc, unsigned lon
 
       sv = thmatch_token(args[0],thtt_bool);
       if (sv == TT_UNKNOWN_BOOL)
-        throw thexception(fmt::format("invalid pages exclusion switch -- {}",args[0]));
+        throw thexception(std::format("invalid pages exclusion switch -- {}",args[0]));
       this->excl_pages = (sv == TT_TRUE);
 
       if (strlen(args[1]) > 0)
         this->excl_list = this->db->strstore(args[1]);
       else if (this->excl_pages)
-        throw thexception(fmt::format("invalid pages exclusion list -- {}",args[1]));
+        throw thexception(std::format("invalid pages exclusion list -- {}",args[1]));
 
       this->def_excl_pages = 2;
       break;
@@ -1001,7 +1002,7 @@ void thlayout::set(thcmd_option_desc cod, char ** args, int argenc, unsigned lon
     case TT_LAYOUT_PAGE_NUMBERS:
       sv = thmatch_token(*args,thtt_bool);
       if (sv == TT_UNKNOWN_BOOL)
-        throw thexception(fmt::format("invalid page numbers switch -- {}",*args));
+        throw thexception(std::format("invalid page numbers switch -- {}",*args));
       this->pgsnum = (sv == TT_TRUE);
       this->def_page_numbers = 2;
       break;
@@ -1009,7 +1010,7 @@ void thlayout::set(thcmd_option_desc cod, char ** args, int argenc, unsigned lon
     case TT_LAYOUT_TITLE_PAGES:
       sv = thmatch_token(*args,thtt_bool);
       if (sv == TT_UNKNOWN_BOOL)
-        throw thexception(fmt::format("invalid title-pages switch -- {}",*args));
+        throw thexception(std::format("invalid title-pages switch -- {}",*args));
       this->titlep = (sv == TT_TRUE);
       this->def_title_pages = 2;
       break;
@@ -1065,13 +1066,13 @@ void thlayout::set(thcmd_option_desc cod, char ** args, int argenc, unsigned lon
         //thencode(&(this->db->buff_enc), args[0], argenc);
         this->olx = this->db->strstore(args[0]);
       } else
-        throw thexception(fmt::format("invalid label -- {}",args[0]));
+        throw thexception(std::format("invalid label -- {}",args[0]));
 
       if (strlen(args[1]) > 0) {
         //thencode(&(this->db->buff_enc), args[1], argenc);
         this->oly = this->db->strstore(args[1]);
       } else
-        throw thexception(fmt::format("invalid label -- {}",args[1]));
+        throw thexception(std::format("invalid label -- {}",args[1]));
 
       this->def_origin_label = 2;
       break;
@@ -1080,16 +1081,16 @@ void thlayout::set(thcmd_option_desc cod, char ** args, int argenc, unsigned lon
     
       thparse_double(sv,dum,args[0]);        
       if ((sv != TT_SV_NUMBER) || (dum <= 0))
-        throw thexception(fmt::format("invalid navigator size -- {}", *args));
+        throw thexception(std::format("invalid navigator size -- {}", *args));
       if (double(int(dum)) != dum)
-        throw thexception(fmt::format("invalid navigator size -- {}", *args));
+        throw thexception(std::format("invalid navigator size -- {}", *args));
       this->navsx = unsigned(dum);
 
       thparse_double(sv,dum,args[1]);        
       if ((sv != TT_SV_NUMBER) || (dum <= 0))
-        throw thexception(fmt::format("invalid navigator size -- {}", *args));
+        throw thexception(std::format("invalid navigator size -- {}", *args));
       if (double(int(dum)) != dum)
-        throw thexception(fmt::format("invalid navigator size -- {}", *args));
+        throw thexception(std::format("invalid navigator size -- {}", *args));
       this->navsy = unsigned(dum);
       
       this->def_nav_size = 2;
@@ -1101,24 +1102,24 @@ void thlayout::set(thcmd_option_desc cod, char ** args, int argenc, unsigned lon
         lcp->code = TT_LAYOUT_CODE_COPY;
         lcp->line = this->db->strstore(*args);
       } else 
-        throw thexception(fmt::format("invalid keyword -- {}", *args));
+        throw thexception(std::format("invalid keyword -- {}", *args));
       break;
     
     case TT_LAYOUT_NAV_FACTOR:
       thparse_double(sv,this->navf,*args);
       if (sv != TT_SV_NUMBER)
-        throw thexception(fmt::format("invalid factor -- {}", *args));
+        throw thexception(std::format("invalid factor -- {}", *args));
       if (this->navf <= 0.0)
-        throw thexception(fmt::format("negative factor not allowed -- {}", *args));
+        throw thexception(std::format("negative factor not allowed -- {}", *args));
       this->def_nav_factor = 2;
       break;
     
     case TT_LAYOUT_OWN_PAGES:
       thparse_double(sv,dum,*args);        
       if ((sv != TT_SV_NUMBER) || (dum <= 0))
-        throw thexception(fmt::format("invalid number of own pages -- {}", *args));
+        throw thexception(std::format("invalid number of own pages -- {}", *args));
       if (double(int(dum)) != dum)
-        throw thexception(fmt::format("invalid number of own pages -- {}", *args));
+        throw thexception(std::format("invalid number of own pages -- {}", *args));
       this->ownp = unsigned(dum);
       this->def_own_pages = 2;
       break;
@@ -1150,250 +1151,250 @@ int thlayout::get_context()
 
 void thlayout::self_print_library(std::ostream& out) {
 
-  fmt::print(out, "\toname = \"{}\";\n", this->get_name());
-  fmt::print(out, "\tplayout->set(thcmd_option_desc(TT_DATAOBJECT_NAME,1),buffer_to_ptr(oname),TT_UTF_8,0);\n");
+  std::print(out, "\toname = \"{}\";\n", this->get_name());
+  std::print(out, "\tplayout->set(thcmd_option_desc(TT_DATAOBJECT_NAME,1),buffer_to_ptr(oname),TT_UTF_8,0);\n");
   // decode title
   thdecode_c(&(this->db->buff_enc), this->get_title());
-  fmt::print(out, "\toname = \"{}\";\n", this->db->buff_enc.c_str());
-  fmt::print(out, "\tplayout->set(thcmd_option_desc(TT_DATAOBJECT_TITLE,1),buffer_to_ptr(oname),TT_UTF_8,0);\n");
+  std::print(out, "\toname = \"{}\";\n", this->db->buff_enc.c_str());
+  std::print(out, "\tplayout->set(thcmd_option_desc(TT_DATAOBJECT_TITLE,1),buffer_to_ptr(oname),TT_UTF_8,0);\n");
 
 
-  fmt::print(out, "\tplayout->def_scale = {};\n", this->def_scale);
-  fmt::print(out, "\tplayout->scale = {};\n",this->scale);
-  fmt::print(out, "\tplayout->def_base_scale = {};\n", this->def_base_scale);
-  fmt::print(out, "\tplayout->base_scale = {};\n",this->base_scale);
+  std::print(out, "\tplayout->def_scale = {};\n", this->def_scale);
+  std::print(out, "\tplayout->scale = {};\n",this->scale);
+  std::print(out, "\tplayout->def_base_scale = {};\n", this->def_base_scale);
+  std::print(out, "\tplayout->base_scale = {};\n",this->base_scale);
 
-  fmt::print(out, "\tplayout->def_rotate = {};\n", this->def_rotate);
-  fmt::print(out, "\tplayout->rotate = {};\n",this->rotate);
+  std::print(out, "\tplayout->def_rotate = {};\n", this->def_rotate);
+  std::print(out, "\tplayout->rotate = {};\n",this->rotate);
 
-  fmt::print(out, "\tplayout->def_page_setup = {};\n", this->def_page_setup);
-  fmt::print(out, "\tplayout->hsize = {};\n",this->hsize);
-  fmt::print(out, "\tplayout->vsize = {};\n",this->vsize);
-  fmt::print(out, "\tplayout->paphs = {};\n",this->paphs);
-  fmt::print(out, "\tplayout->papvs = {};\n",this->papvs);
-  fmt::print(out, "\tplayout->paghs = {};\n",this->paghs);
-  fmt::print(out, "\tplayout->pagvs = {};\n",this->pagvs);
-  fmt::print(out, "\tplayout->marts = {};\n",this->marts);
-  fmt::print(out, "\tplayout->marls = {};\n",this->marls);
+  std::print(out, "\tplayout->def_page_setup = {};\n", this->def_page_setup);
+  std::print(out, "\tplayout->hsize = {};\n",this->hsize);
+  std::print(out, "\tplayout->vsize = {};\n",this->vsize);
+  std::print(out, "\tplayout->paphs = {};\n",this->paphs);
+  std::print(out, "\tplayout->papvs = {};\n",this->papvs);
+  std::print(out, "\tplayout->paghs = {};\n",this->paghs);
+  std::print(out, "\tplayout->pagvs = {};\n",this->pagvs);
+  std::print(out, "\tplayout->marts = {};\n",this->marts);
+  std::print(out, "\tplayout->marls = {};\n",this->marls);
 
-  fmt::print(out, "\tplayout->color_map_bg.defined = {};\n", this->color_map_bg.defined);
-  fmt::print(out, "\tplayout->color_map_bg.R = {};\n",this->color_map_bg.R);
-  fmt::print(out, "\tplayout->color_map_bg.G = {};\n",this->color_map_bg.G);
-  fmt::print(out, "\tplayout->color_map_bg.B = {};\n",this->color_map_bg.B);
-  fmt::print(out, "\tplayout->color_map_bg.A = {};\n",this->color_map_bg.A);
+  std::print(out, "\tplayout->color_map_bg.defined = {};\n", this->color_map_bg.defined);
+  std::print(out, "\tplayout->color_map_bg.R = {};\n",this->color_map_bg.R);
+  std::print(out, "\tplayout->color_map_bg.G = {};\n",this->color_map_bg.G);
+  std::print(out, "\tplayout->color_map_bg.B = {};\n",this->color_map_bg.B);
+  std::print(out, "\tplayout->color_map_bg.A = {};\n",this->color_map_bg.A);
 
-  fmt::print(out, "\tplayout->color_map_fg.defined = {};\n", this->color_map_fg.defined);
-  fmt::print(out, "\tplayout->color_crit = {};\n", this->color_crit);
+  std::print(out, "\tplayout->color_map_fg.defined = {};\n", this->color_map_fg.defined);
+  std::print(out, "\tplayout->color_crit = {};\n", this->color_crit);
   if (this->color_crit_fname != NULL)
-    fmt::print(out, "\tplayout->color_crit_fname = \"{}\";\n", this->color_crit_fname);
-  fmt::print(out, "\tplayout->color_map_fg.R = {};\n",this->color_map_fg.R);
-  fmt::print(out, "\tplayout->color_map_fg.G = {};\n",this->color_map_fg.G);
-  fmt::print(out, "\tplayout->color_map_fg.B = {};\n",this->color_map_fg.B);
-  fmt::print(out, "\tplayout->color_map_fg.A = {};\n",this->color_map_fg.A);
+    std::print(out, "\tplayout->color_crit_fname = \"{}\";\n", this->color_crit_fname);
+  std::print(out, "\tplayout->color_map_fg.R = {};\n",this->color_map_fg.R);
+  std::print(out, "\tplayout->color_map_fg.G = {};\n",this->color_map_fg.G);
+  std::print(out, "\tplayout->color_map_fg.B = {};\n",this->color_map_fg.B);
+  std::print(out, "\tplayout->color_map_fg.A = {};\n",this->color_map_fg.A);
 
-  fmt::print(out, "\tplayout->color_preview_below.defined = {};\n", this->color_preview_below.defined);
-  fmt::print(out, "\tplayout->color_preview_below.R = {};\n",this->color_preview_below.R);
-  fmt::print(out, "\tplayout->color_preview_below.G = {};\n",this->color_preview_below.G);
-  fmt::print(out, "\tplayout->color_preview_below.B = {};\n",this->color_preview_below.B);
-  fmt::print(out, "\tplayout->color_preview_below.A = {};\n",this->color_preview_below.A);
+  std::print(out, "\tplayout->color_preview_below.defined = {};\n", this->color_preview_below.defined);
+  std::print(out, "\tplayout->color_preview_below.R = {};\n",this->color_preview_below.R);
+  std::print(out, "\tplayout->color_preview_below.G = {};\n",this->color_preview_below.G);
+  std::print(out, "\tplayout->color_preview_below.B = {};\n",this->color_preview_below.B);
+  std::print(out, "\tplayout->color_preview_below.A = {};\n",this->color_preview_below.A);
 
-  fmt::print(out, "\tplayout->color_preview_above.defined = {};\n", this->color_preview_above.defined);
-  fmt::print(out, "\tplayout->color_preview_above.R = {};\n",this->color_preview_above.R);
-  fmt::print(out, "\tplayout->color_preview_above.G = {};\n",this->color_preview_above.G);
-  fmt::print(out, "\tplayout->color_preview_above.B = {};\n",this->color_preview_above.B);
-  fmt::print(out, "\tplayout->color_preview_above.A = {};\n",this->color_preview_above.A);
+  std::print(out, "\tplayout->color_preview_above.defined = {};\n", this->color_preview_above.defined);
+  std::print(out, "\tplayout->color_preview_above.R = {};\n",this->color_preview_above.R);
+  std::print(out, "\tplayout->color_preview_above.G = {};\n",this->color_preview_above.G);
+  std::print(out, "\tplayout->color_preview_above.B = {};\n",this->color_preview_above.B);
+  std::print(out, "\tplayout->color_preview_above.A = {};\n",this->color_preview_above.A);
 
-  fmt::print(out, "\tplayout->def_overlap = {};\n", this->def_overlap);
-  fmt::print(out, "\tplayout->overlap = {};\n",this->overlap);
+  std::print(out, "\tplayout->def_overlap = {};\n", this->def_overlap);
+  std::print(out, "\tplayout->overlap = {};\n",this->overlap);
 
-  fmt::print(out, "\tplayout->def_scale_bar = {};\n", this->def_scale_bar);
-  fmt::print(out, "\tplayout->scale_bar = {};\n",this->scale_bar);
+  std::print(out, "\tplayout->def_scale_bar = {};\n", this->def_scale_bar);
+  std::print(out, "\tplayout->scale_bar = {};\n",this->scale_bar);
 
-  fmt::print(out, "\tplayout->def_transparency = {};\n", this->def_transparency);
-  fmt::print(out, "\tplayout->transparency = {};\n",(this->transparency ? "true" : "false"));
+  std::print(out, "\tplayout->def_transparency = {};\n", this->def_transparency);
+  std::print(out, "\tplayout->transparency = {};\n",(this->transparency ? "true" : "false"));
 
-  fmt::print(out, "\tplayout->def_sketches = {};\n", this->def_sketches);
-  fmt::print(out, "\tplayout->sketches = {};\n",(this->sketches ? "true" : "false"));
+  std::print(out, "\tplayout->def_sketches = {};\n", this->def_sketches);
+  std::print(out, "\tplayout->sketches = {};\n",(this->sketches ? "true" : "false"));
 
-  fmt::print(out, "\tplayout->def_legend = {};\n", this->def_legend);
-  fmt::print(out, "\tplayout->legend = {};\n",(
+  std::print(out, "\tplayout->def_legend = {};\n", this->def_legend);
+  std::print(out, "\tplayout->legend = {};\n",(
     this->legend == TT_LAYOUT_LEGEND_OFF ? "TT_LAYOUT_LEGEND_OFF" : (
     this->legend == TT_LAYOUT_LEGEND_ON ? "TT_LAYOUT_LEGEND_ON" : "TT_LAYOUT_LEGEND_ALL"
     )));
 
-  fmt::print(out, "\tplayout->def_survey_level = {};\n", this->def_survey_level);
-  fmt::print(out, "\tplayout->survey_level = {};\n", this->survey_level);
+  std::print(out, "\tplayout->def_survey_level = {};\n", this->def_survey_level);
+  std::print(out, "\tplayout->survey_level = {};\n", this->survey_level);
 
-  fmt::print(out, "\tplayout->def_color_legend = {};\n", this->def_color_legend);
-  fmt::print(out, "\tplayout->color_legend = {};\n", this->color_legend);
+  std::print(out, "\tplayout->def_color_legend = {};\n", this->def_color_legend);
+  std::print(out, "\tplayout->color_legend = {};\n", this->color_legend);
 
-  fmt::print(out, "\tplayout->def_color_model = {};\n", this->def_color_model);
-  fmt::print(out, "\tplayout->color_model = {};\n", this->color_model);
-
-
-  fmt::print(out, "\tplayout->def_legend_width = {};\n", this->def_legend_width);
-  fmt::print(out, "\tplayout->legend_width = {};\n",this->legend_width);
-
-  fmt::print(out, "\tplayout->def_legend_columns = {};\n", this->def_legend_columns);
-  fmt::print(out, "\tplayout->legend_columns = {};\n",this->legend_columns);
-
-  fmt::print(out, "\tplayout->def_map_header = {};\n", this->def_map_header);
-  fmt::print(out, "\tplayout->map_header = {};\n",this->map_header);
-  fmt::print(out, "\tplayout->map_header_x = {};\n",this->map_header_x);
-  fmt::print(out, "\tplayout->map_header_y = {};\n",this->map_header_y);
-
-  fmt::print(out, "\tplayout->def_debug = {};\n", this->def_debug);
-  fmt::print(out, "\tplayout->debug = {};\n",this->debug);
-
-  fmt::print(out, "\tplayout->def_max_explos = {};\n", this->def_max_explos);
-  fmt::print(out, "\tplayout->max_explos = {};\n",this->max_explos);
-  fmt::print(out, "\tplayout->def_max_topos = {};\n", this->def_max_topos);
-  fmt::print(out, "\tplayout->max_topos = {};\n",this->max_topos);
-  fmt::print(out, "\tplayout->def_max_cartos = {};\n", this->def_max_cartos);
-  fmt::print(out, "\tplayout->max_cartos = {};\n",this->max_cartos);
-  fmt::print(out, "\tplayout->def_max_copys = {};\n", this->def_max_copys);
-  fmt::print(out, "\tplayout->max_copys = {};\n",this->max_copys);
-
-  fmt::print(out, "\tplayout->def_explo_lens = {};\n",this->def_explo_lens);
-  fmt::print(out, "\tplayout->explo_lens = {};\n",this->explo_lens);
-  fmt::print(out, "\tplayout->def_topo_lens = {};\n",this->def_topo_lens);
-  fmt::print(out, "\tplayout->topo_lens = {};\n",this->topo_lens);
-  fmt::print(out, "\tplayout->def_carto_lens = {};\n",this->def_carto_lens);
-  fmt::print(out, "\tplayout->carto_lens = {};\n",this->carto_lens);
-  fmt::print(out, "\tplayout->def_copy_lens = {};\n",this->def_copy_lens);
-  fmt::print(out, "\tplayout->copy_lens = {};\n",this->copy_lens);
-
-  fmt::print(out, "\tplayout->def_lang = {};\n", this->def_lang);
-  fmt::print(out, "\tplayout->lang = {};\n",thlang_getcxxid(this->lang));
-
-  fmt::print(out, "\tplayout->def_units = {};\n", this->def_units);
-  fmt::print(out, "\tplayout->units.units = {};\n",this->units.units);
-
-  fmt::print(out, "\tplayout->def_layers = {};\n", this->def_layers);
-  fmt::print(out, "\tplayout->layers = {};\n",(this->layers ? "true" : "false"));
-
-  fmt::print(out, "\tplayout->def_geospatial = {};\n", this->def_geospatial);
-  fmt::print(out, "\tplayout->geospatial = {};\n",(this->geospatial ? "true" : "false"));
-
-  fmt::print(out, "\tplayout->def_map_header_bg = {};\n", this->def_map_header_bg);
-  fmt::print(out, "\tplayout->map_header_bg = {};\n",(this->map_header_bg ? "true" : "false"));
-
-  fmt::print(out, "\tplayout->def_opacity = {};\n", this->def_opacity);
-  fmt::print(out, "\tplayout->opacity = {};\n",this->opacity);
-
-  fmt::print(out, "\tplayout->def_surface_opacity = {};\n", this->def_surface_opacity);
-  fmt::print(out, "\tplayout->surface_opacity = {};\n", this->surface_opacity);
-
-  fmt::print(out, "\tplayout->def_surface= {};\n", this->def_surface);
-  fmt::print(out, "\tplayout->surface = {};\n", this->surface);
-
-  fmt::print(out, "\tplayout->def_color_labels= {};\n", this->def_color_labels);
-  fmt::print(out, "\tplayout->color_labels = {};\n", (this->color_labels ? "true" : "false"));
-
-  fmt::print(out, "\tplayout->def_grid_coords = {};\n", this->def_grid_coords);
-  fmt::print(out, "\tplayout->grid_coords = {};\n", this->grid_coords);
-
-  fmt::print(out, "\tplayout->def_north= {};\n", this->def_north);
-  fmt::print(out, "\tplayout->north = {};\n", this->north);
-
-  fmt::print(out, "\tplayout->def_smooth_shading= {};\n", this->def_smooth_shading);
-  fmt::print(out, "\tplayout->smooth_shading = {};\n", this->smooth_shading);
-
-  fmt::print(out, "\tplayout->def_grid = {};\n", this->def_grid);
-  fmt::print(out, "\tplayout->grid = {:d};\n",this->grid);
-
-  fmt::print(out, "\tplayout->def_page_grid = {};\n", this->def_page_grid);
-  fmt::print(out, "\tplayout->page_grid = {};\n",(this->page_grid ? "true" : "false"));
+  std::print(out, "\tplayout->def_color_model = {};\n", this->def_color_model);
+  std::print(out, "\tplayout->color_model = {};\n", this->color_model);
 
 
-  fmt::print(out, "\tplayout->def_origin = {};\n", this->def_origin);
+  std::print(out, "\tplayout->def_legend_width = {};\n", this->def_legend_width);
+  std::print(out, "\tplayout->legend_width = {};\n",this->legend_width);
+
+  std::print(out, "\tplayout->def_legend_columns = {};\n", this->def_legend_columns);
+  std::print(out, "\tplayout->legend_columns = {};\n",this->legend_columns);
+
+  std::print(out, "\tplayout->def_map_header = {};\n", this->def_map_header);
+  std::print(out, "\tplayout->map_header = {};\n",this->map_header);
+  std::print(out, "\tplayout->map_header_x = {};\n",this->map_header_x);
+  std::print(out, "\tplayout->map_header_y = {};\n",this->map_header_y);
+
+  std::print(out, "\tplayout->def_debug = {};\n", this->def_debug);
+  std::print(out, "\tplayout->debug = {};\n",this->debug);
+
+  std::print(out, "\tplayout->def_max_explos = {};\n", this->def_max_explos);
+  std::print(out, "\tplayout->max_explos = {};\n",this->max_explos);
+  std::print(out, "\tplayout->def_max_topos = {};\n", this->def_max_topos);
+  std::print(out, "\tplayout->max_topos = {};\n",this->max_topos);
+  std::print(out, "\tplayout->def_max_cartos = {};\n", this->def_max_cartos);
+  std::print(out, "\tplayout->max_cartos = {};\n",this->max_cartos);
+  std::print(out, "\tplayout->def_max_copys = {};\n", this->def_max_copys);
+  std::print(out, "\tplayout->max_copys = {};\n",this->max_copys);
+
+  std::print(out, "\tplayout->def_explo_lens = {};\n",this->def_explo_lens);
+  std::print(out, "\tplayout->explo_lens = {};\n",this->explo_lens);
+  std::print(out, "\tplayout->def_topo_lens = {};\n",this->def_topo_lens);
+  std::print(out, "\tplayout->topo_lens = {};\n",this->topo_lens);
+  std::print(out, "\tplayout->def_carto_lens = {};\n",this->def_carto_lens);
+  std::print(out, "\tplayout->carto_lens = {};\n",this->carto_lens);
+  std::print(out, "\tplayout->def_copy_lens = {};\n",this->def_copy_lens);
+  std::print(out, "\tplayout->copy_lens = {};\n",this->copy_lens);
+
+  std::print(out, "\tplayout->def_lang = {};\n", this->def_lang);
+  std::print(out, "\tplayout->lang = {};\n",thlang_getcxxid(this->lang));
+
+  std::print(out, "\tplayout->def_units = {};\n", this->def_units);
+  std::print(out, "\tplayout->units.units = {};\n",this->units.units);
+
+  std::print(out, "\tplayout->def_layers = {};\n", this->def_layers);
+  std::print(out, "\tplayout->layers = {};\n",(this->layers ? "true" : "false"));
+
+  std::print(out, "\tplayout->def_geospatial = {};\n", this->def_geospatial);
+  std::print(out, "\tplayout->geospatial = {};\n",(this->geospatial ? "true" : "false"));
+
+  std::print(out, "\tplayout->def_map_header_bg = {};\n", this->def_map_header_bg);
+  std::print(out, "\tplayout->map_header_bg = {};\n",(this->map_header_bg ? "true" : "false"));
+
+  std::print(out, "\tplayout->def_opacity = {};\n", this->def_opacity);
+  std::print(out, "\tplayout->opacity = {};\n",this->opacity);
+
+  std::print(out, "\tplayout->def_surface_opacity = {};\n", this->def_surface_opacity);
+  std::print(out, "\tplayout->surface_opacity = {};\n", this->surface_opacity);
+
+  std::print(out, "\tplayout->def_surface= {};\n", this->def_surface);
+  std::print(out, "\tplayout->surface = {};\n", this->surface);
+
+  std::print(out, "\tplayout->def_color_labels= {};\n", this->def_color_labels);
+  std::print(out, "\tplayout->color_labels = {};\n", (this->color_labels ? "true" : "false"));
+
+  std::print(out, "\tplayout->def_grid_coords = {};\n", this->def_grid_coords);
+  std::print(out, "\tplayout->grid_coords = {};\n", this->grid_coords);
+
+  std::print(out, "\tplayout->def_north= {};\n", this->def_north);
+  std::print(out, "\tplayout->north = {};\n", this->north);
+
+  std::print(out, "\tplayout->def_smooth_shading= {};\n", this->def_smooth_shading);
+  std::print(out, "\tplayout->smooth_shading = {};\n", this->smooth_shading);
+
+  std::print(out, "\tplayout->def_grid = {};\n", this->def_grid);
+  std::print(out, "\tplayout->grid = {:d};\n",this->grid);
+
+  std::print(out, "\tplayout->def_page_grid = {};\n", this->def_page_grid);
+  std::print(out, "\tplayout->page_grid = {};\n",(this->page_grid ? "true" : "false"));
+
+
+  std::print(out, "\tplayout->def_origin = {};\n", this->def_origin);
   if (!thisnan(this->ox))
-    fmt::print(out, "\tplayout->ox = {};\n",this->ox);
+    std::print(out, "\tplayout->ox = {};\n",this->ox);
   if (!thisnan(this->oy))
-    fmt::print(out, "\tplayout->oy = {};\n",this->oy);
+    std::print(out, "\tplayout->oy = {};\n",this->oy);
   if (!thisnan(this->oz))
-    fmt::print(out, "\tplayout->oz = {};\n",this->oz);
+    std::print(out, "\tplayout->oz = {};\n",this->oz);
 
-  fmt::print(out, "\tplayout->def_origin_label = {};\n", this->def_origin_label);
+  std::print(out, "\tplayout->def_origin_label = {};\n", this->def_origin_label);
   thdecode_c(&(this->db->buff_enc), this->olx);
-  fmt::print(out, "\tplayout->olx = \"{}\";\n", this->db->buff_enc.c_str());
+  std::print(out, "\tplayout->olx = \"{}\";\n", this->db->buff_enc.c_str());
   thdecode_c(&(this->db->buff_enc), this->oly);
-  fmt::print(out, "\tplayout->oly = \"{}\";\n", this->db->buff_enc.c_str());
+  std::print(out, "\tplayout->oly = \"{}\";\n", this->db->buff_enc.c_str());
 
-  fmt::print(out, "\tplayout->def_doc_title = {};\n", this->def_doc_title);
+  std::print(out, "\tplayout->def_doc_title = {};\n", this->def_doc_title);
   thdecode_c(&(this->db->buff_enc), this->doc_title);
-  fmt::print(out, "\tplayout->doc_title = \"{}\";\n", this->db->buff_enc.c_str());
+  std::print(out, "\tplayout->doc_title = \"{}\";\n", this->db->buff_enc.c_str());
   
-  fmt::print(out, "\tplayout->def_doc_comment = {};\n", this->def_doc_comment);
+  std::print(out, "\tplayout->def_doc_comment = {};\n", this->def_doc_comment);
   thdecode_c(&(this->db->buff_enc), this->doc_comment);
-  fmt::print(out, "\tplayout->doc_comment = \"{}\";\n", this->db->buff_enc.c_str());
+  std::print(out, "\tplayout->doc_comment = \"{}\";\n", this->db->buff_enc.c_str());
   
-  fmt::print(out, "\tplayout->def_doc_author = {};\n", this->def_doc_author);
+  std::print(out, "\tplayout->def_doc_author = {};\n", this->def_doc_author);
   thdecode_c(&(this->db->buff_enc), this->doc_author);
-  fmt::print(out, "\tplayout->doc_author = \"{}\";\n", this->db->buff_enc.c_str());
+  std::print(out, "\tplayout->doc_author = \"{}\";\n", this->db->buff_enc.c_str());
 
-  fmt::print(out, "\tplayout->def_doc_subject = {};\n", this->def_doc_author);
+  std::print(out, "\tplayout->def_doc_subject = {};\n", this->def_doc_author);
   thdecode_c(&(this->db->buff_enc), this->doc_subject);
-  fmt::print(out, "\tplayout->doc_subject = \"{}\";\n", this->db->buff_enc.c_str());
+  std::print(out, "\tplayout->doc_subject = \"{}\";\n", this->db->buff_enc.c_str());
   
-  fmt::print(out, "\tplayout->def_doc_keywords = {};\n", this->def_doc_keywords);
+  std::print(out, "\tplayout->def_doc_keywords = {};\n", this->def_doc_keywords);
   thdecode_c(&(this->db->buff_enc), this->doc_keywords);
-  fmt::print(out, "\tplayout->doc_keywords = \"{}\";\n", this->db->buff_enc.c_str());
+  std::print(out, "\tplayout->doc_keywords = \"{}\";\n", this->db->buff_enc.c_str());
   
-  fmt::print(out, "\tplayout->def_excl_pages = {};\n", this->def_excl_pages);
-  fmt::print(out, "\tplayout->excl_pages = {};\n",(this->excl_pages ? "true" : "false"));
+  std::print(out, "\tplayout->def_excl_pages = {};\n", this->def_excl_pages);
+  std::print(out, "\tplayout->excl_pages = {};\n",(this->excl_pages ? "true" : "false"));
   if (this->excl_list == NULL) {
-    fmt::print(out, "\tplayout->excl_list = NULL;\n");
+    std::print(out, "\tplayout->excl_list = NULL;\n");
   } else {
     thdecode_c(&(this->db->buff_enc), this->excl_list);
-    fmt::print(out, "\tplayout->excl_list = \"{}\";\n", this->db->buff_enc.c_str());
+    std::print(out, "\tplayout->excl_list = \"{}\";\n", this->db->buff_enc.c_str());
   }
 
-  fmt::print(out, "\tplayout->def_font_setup = {};\n", this->def_font_setup);
+  std::print(out, "\tplayout->def_font_setup = {};\n", this->def_font_setup);
   if (!thisnan(this->font_setup[0])) {
-    fmt::print(out, "\tplayout->font_setup[0] = {};\n",this->font_setup[0]);
-    fmt::print(out, "\tplayout->font_setup[1] = {};\n",this->font_setup[1]);
-    fmt::print(out, "\tplayout->font_setup[2] = {};\n",this->font_setup[2]);
-    fmt::print(out, "\tplayout->font_setup[3] = {};\n",this->font_setup[3]);
-    fmt::print(out, "\tplayout->font_setup[4] = {};\n",this->font_setup[4]);
+    std::print(out, "\tplayout->font_setup[0] = {};\n",this->font_setup[0]);
+    std::print(out, "\tplayout->font_setup[1] = {};\n",this->font_setup[1]);
+    std::print(out, "\tplayout->font_setup[2] = {};\n",this->font_setup[2]);
+    std::print(out, "\tplayout->font_setup[3] = {};\n",this->font_setup[3]);
+    std::print(out, "\tplayout->font_setup[4] = {};\n",this->font_setup[4]);
   }
 
-  fmt::print(out, "\tplayout->def_min_symbol_scale = {};\n", this->def_min_symbol_scale);
+  std::print(out, "\tplayout->def_min_symbol_scale = {};\n", this->def_min_symbol_scale);
   if (this->min_symbol_scale > 0.0) {
-    fmt::print(out, "\tplayout->min_symbol_scale = {};\n",this->min_symbol_scale);
+    std::print(out, "\tplayout->min_symbol_scale = {};\n",this->min_symbol_scale);
   }
 
   
-  fmt::print(out, "\tplayout->def_grid_size = {};\n", this->def_grid_size);
+  std::print(out, "\tplayout->def_grid_size = {};\n", this->def_grid_size);
   if (!thisnan(this->gxs)) {
-    fmt::print(out, "\tplayout->gxs = {};\n",this->gxs);
-    fmt::print(out, "\tplayout->gys = {};\n",this->gys);
-    fmt::print(out, "\tplayout->gzs = {};\n",this->gzs);
+    std::print(out, "\tplayout->gxs = {};\n",this->gxs);
+    std::print(out, "\tplayout->gys = {};\n",this->gys);
+    std::print(out, "\tplayout->gzs = {};\n",this->gzs);
   }
 
-  fmt::print(out, "\tplayout->def_grid_origin = {};\n", this->def_grid_origin);
+  std::print(out, "\tplayout->def_grid_origin = {};\n", this->def_grid_origin);
   if (!thisnan(this->gox))
-    fmt::print(out, "\tplayout->gox = {};\n",this->gox);
+    std::print(out, "\tplayout->gox = {};\n",this->gox);
   if (!thisnan(this->goy))
-    fmt::print(out, "\tplayout->goy = {};\n",this->goy);
+    std::print(out, "\tplayout->goy = {};\n",this->goy);
   if (!thisnan(this->goz))
-    fmt::print(out, "\tplayout->goz = {};\n",this->goz);
+    std::print(out, "\tplayout->goz = {};\n",this->goz);
 
-  fmt::print(out, "\tplayout->def_nav_factor = {};\n", this->def_nav_factor);
-  fmt::print(out, "\tplayout->navf = {};\n",this->navf);
+  std::print(out, "\tplayout->def_nav_factor = {};\n", this->def_nav_factor);
+  std::print(out, "\tplayout->navf = {};\n",this->navf);
 
-  fmt::print(out, "\tplayout->def_nav_size = {};\n", this->def_nav_size);
-  fmt::print(out, "\tplayout->navsx = {};\n",this->navsx);
-  fmt::print(out, "\tplayout->navsy = {};\n",this->navsy);
+  std::print(out, "\tplayout->def_nav_size = {};\n", this->def_nav_size);
+  std::print(out, "\tplayout->navsx = {};\n",this->navsx);
+  std::print(out, "\tplayout->navsy = {};\n",this->navsy);
   
-  fmt::print(out, "\tplayout->def_own_pages = {};\n", this->def_own_pages);
-  fmt::print(out, "\tplayout->ownp = {};\n",this->ownp);
+  std::print(out, "\tplayout->def_own_pages = {};\n", this->def_own_pages);
+  std::print(out, "\tplayout->ownp = {};\n",this->ownp);
 
-  fmt::print(out, "\tplayout->def_title_pages = {};\n", this->def_title_pages);
-  fmt::print(out, "\tplayout->titlep = {};\n",(this->titlep ? "true" : "false"));
+  std::print(out, "\tplayout->def_title_pages = {};\n", this->def_title_pages);
+  std::print(out, "\tplayout->titlep = {};\n",(this->titlep ? "true" : "false"));
 
-  fmt::print(out, "\tplayout->def_page_numbers = {};\n", this->def_page_numbers);
-  fmt::print(out, "\tplayout->pgsnum = {};\n",(this->pgsnum ? "true" : "false"));
+  std::print(out, "\tplayout->def_page_numbers = {};\n", this->def_page_numbers);
+  std::print(out, "\tplayout->pgsnum = {};\n",(this->pgsnum ? "true" : "false"));
 
   
   char last_code = TT_LAYOUT_CODE_UNKNOWN;
@@ -1404,22 +1405,22 @@ void thlayout::self_print_library(std::ostream& out) {
       case TT_LAYOUT_CODE_TEX_ATLAS:
         thdecode_c(&(this->db->buff_enc), ln->line);
         if (ln->code != last_code) {
-          fmt::print(out, "\tplayout->ccode = ");
+          std::print(out, "\tplayout->ccode = ");
           switch (ln->code) {
             case TT_LAYOUT_CODE_METAPOST:
-              fmt::print(out, "TT_LAYOUT_CODE_METAPOST");
+              std::print(out, "TT_LAYOUT_CODE_METAPOST");
               break;
             case TT_LAYOUT_CODE_TEX_MAP:
-              fmt::print(out, "TT_LAYOUT_CODE_TEX_MAP");
+              std::print(out, "TT_LAYOUT_CODE_TEX_MAP");
               break;
             default:
-              fmt::print(out, "TT_LAYOUT_CODE_TEX_ATLAS");
+              std::print(out, "TT_LAYOUT_CODE_TEX_ATLAS");
               break;
           }
-          fmt::print(out, ";\n");
+          std::print(out, ";\n");
         }
-        fmt::print(out, "\toname = \"{}\";\n", this->db->buff_enc.c_str());
-        fmt::print(out, "\tplayout->set(thcmd_option_desc(0,1),oname,TT_UTF_8,0);\n");
+        std::print(out, "\toname = \"{}\";\n", this->db->buff_enc.c_str());
+        std::print(out, "\tplayout->set(thcmd_option_desc(0,1),oname,TT_UTF_8,0);\n");
         break;
       case TT_LAYOUT_CODE_SYMBOL_ASSIGN:
       case TT_LAYOUT_CODE_MAP_ITEM:
@@ -1429,41 +1430,41 @@ void thlayout::self_print_library(std::ostream& out) {
       case TT_LAYOUT_CODE_SYMBOL_COLOR:
         if (ln->line != NULL) {
           thdecode_c(&(this->db->buff_enc), ln->line);
-          fmt::print(out, "\toname = \"{}\";\n", this->db->buff_enc.c_str());
+          std::print(out, "\toname = \"{}\";\n", this->db->buff_enc.c_str());
         }
         if (ln->code != TT_LAYOUT_CODE_SYMBOL_DEFAULTS)
-          fmt::print(out, "\tplayout->set(thcmd_option_desc(TT_LAYOUT_SYMBOL_DEFAULTS,0),NULL,TT_UTF_8,0);\n");
+          std::print(out, "\tplayout->set(thcmd_option_desc(TT_LAYOUT_SYMBOL_DEFAULTS,0),NULL,TT_UTF_8,0);\n");
         else
-          fmt::print(out, "\tplayout->set(thcmd_option_desc(TT_LAYOUT_SYMBOL_DEFAULTS,1),buffer_to_ptr(oname),TT_UTF_8,0);\n");
+          std::print(out, "\tplayout->set(thcmd_option_desc(TT_LAYOUT_SYMBOL_DEFAULTS,1),buffer_to_ptr(oname),TT_UTF_8,0);\n");
         if (ln->code != TT_LAYOUT_CODE_SYMBOL_DEFAULTS) {
           switch (ln->code) {
             case TT_LAYOUT_CODE_SYMBOL_HIDE:
-              fmt::print(out, "\tplayout->get_last_line()->code = TT_LAYOUT_CODE_SYMBOL_HIDE;\n");
-              fmt::print(out, "\tplayout->get_last_line()->smid = {};\n", thsymbolset_src[ln->smid]);
+              std::print(out, "\tplayout->get_last_line()->code = TT_LAYOUT_CODE_SYMBOL_HIDE;\n");
+              std::print(out, "\tplayout->get_last_line()->smid = {};\n", thsymbolset_src[ln->smid]);
               break;
             case TT_LAYOUT_CODE_SYMBOL_SHOW:
-              fmt::print(out, "\tplayout->get_last_line()->code = TT_LAYOUT_CODE_SYMBOL_SHOW;\n");
-              fmt::print(out, "\tplayout->get_last_line()->smid = {};\n", thsymbolset_src[ln->smid]);
+              std::print(out, "\tplayout->get_last_line()->code = TT_LAYOUT_CODE_SYMBOL_SHOW;\n");
+              std::print(out, "\tplayout->get_last_line()->smid = {};\n", thsymbolset_src[ln->smid]);
               break;
             case TT_LAYOUT_CODE_MAP_ITEM:
-              fmt::print(out, "\tplayout->get_last_line()->code = TT_LAYOUT_CODE_MAP_ITEM;\n");
-              fmt::print(out, "\tplayout->get_last_line()->smid = {};\n", thsymbolset_src[ln->smid]);
+              std::print(out, "\tplayout->get_last_line()->code = TT_LAYOUT_CODE_MAP_ITEM;\n");
+              std::print(out, "\tplayout->get_last_line()->smid = {};\n", thsymbolset_src[ln->smid]);
               break;
             case TT_LAYOUT_CODE_SYMBOL_ASSIGN:
-              fmt::print(out, "\tplayout->get_last_line()->code = TT_LAYOUT_CODE_SYMBOL_ASSIGN;\n");
-              fmt::print(out, "\tplayout->get_last_line()->smid = {};\n", thsymbolset_src[ln->smid]);
+              std::print(out, "\tplayout->get_last_line()->code = TT_LAYOUT_CODE_SYMBOL_ASSIGN;\n");
+              std::print(out, "\tplayout->get_last_line()->smid = {};\n", thsymbolset_src[ln->smid]);
               break;
             case TT_LAYOUT_CODE_SYMBOL_COLOR:
-              fmt::print(out, "\tplayout->get_last_line()->code = TT_LAYOUT_CODE_SYMBOL_COLOR;\n");
-              fmt::print(out, "\tplayout->get_last_line()->smid = {};\n", thsymbolset_src[ln->smid]);
-              fmt::print(out, "\tplayout->get_last_line()->sclr = thlayout_color({:.6f},{:.6f},{:.6f});\n", ln->sclr.R, ln->sclr.G, ln->sclr.B);
+              std::print(out, "\tplayout->get_last_line()->code = TT_LAYOUT_CODE_SYMBOL_COLOR;\n");
+              std::print(out, "\tplayout->get_last_line()->smid = {};\n", thsymbolset_src[ln->smid]);
+              std::print(out, "\tplayout->get_last_line()->sclr = thlayout_color({:.6f},{:.6f},{:.6f});\n", ln->sclr.R, ln->sclr.G, ln->sclr.B);
               break;
           }
         }
         break;
     }
   }
-  fmt::print(out, "\tplayout->def_tex_lines = {};\n", this->def_tex_lines);
+  std::print(out, "\tplayout->def_tex_lines = {};\n", this->def_tex_lines);
   
 }
 
@@ -1471,12 +1472,12 @@ void thlayout::self_print_library(std::ostream& out) {
 void check_num(double num, int nonneg) {
   if (nonneg == 0) {
     if (num < 0) {
-      throw thexception(fmt::format("not a non-negative number -- {}", num));
+      throw thexception(std::format("not a non-negative number -- {}", num));
     }
   }
   else if (nonneg > 0) {
     if (num <= 0) {
-      throw thexception(fmt::format("not a positive number -- {}", num));
+      throw thexception(std::format("not a positive number -- {}", num));
     }
   }
 }
@@ -1490,21 +1491,21 @@ void thlayout::parse_len(double & d1, double & d2, double & d3, int nargs, char 
     case 3:
       thparse_double(sv,d3,args[2]);
       if ((sv != TT_SV_NUMBER))
-        throw thexception(fmt::format("invalid number -- {}", args[2]));
+        throw thexception(std::format("invalid number -- {}", args[2]));
       d3 = lentf.transform(d3);
       check_num(d3,nonneg);
       [[fallthrough]];
     case 2:
       thparse_double(sv,d2,args[1]);
       if ((sv != TT_SV_NUMBER))
-        throw thexception(fmt::format("invalid number -- {}", args[1]));
+        throw thexception(std::format("invalid number -- {}", args[1]));
       d2 = lentf.transform(d2);
       check_num(d2,nonneg);
       [[fallthrough]];
     case 1:
       thparse_double(sv,d1,args[0]);
       if ((sv != TT_SV_NUMBER))
-        throw thexception(fmt::format("invalid number -- {}", args[0]));
+        throw thexception(std::format("invalid number -- {}", args[0]));
       d1 = lentf.transform(d1);
       check_num(d1,nonneg);
   }
@@ -1519,42 +1520,42 @@ void thlayout::parse_len6(double & d1, double & d2, double & d3, double & d4, do
     case 6:
       thparse_double(sv,d6,args[5]);
       if ((sv != TT_SV_NUMBER))
-        throw thexception(fmt::format("invalid number -- {}", args[5]));
+        throw thexception(std::format("invalid number -- {}", args[5]));
       d6 = lentf.transform(d6);
       check_num(d6,nonneg);
       [[fallthrough]];
     case 5:
       thparse_double(sv,d5,args[4]);
       if ((sv != TT_SV_NUMBER))
-        throw thexception(fmt::format("invalid number -- {}", args[4]));
+        throw thexception(std::format("invalid number -- {}", args[4]));
       d5 = lentf.transform(d5);
       check_num(d5,nonneg);
       [[fallthrough]];
     case 4:
       thparse_double(sv,d4,args[3]);
       if ((sv != TT_SV_NUMBER))
-        throw thexception(fmt::format("invalid number -- {}", args[3]));
+        throw thexception(std::format("invalid number -- {}", args[3]));
       d4 = lentf.transform(d4);
       check_num(d4,nonneg);
       [[fallthrough]];
     case 3:
       thparse_double(sv,d3,args[2]);
       if ((sv != TT_SV_NUMBER))
-        throw thexception(fmt::format("invalid number -- {}", args[2]));
+        throw thexception(std::format("invalid number -- {}", args[2]));
       d3 = lentf.transform(d3);
       check_num(d3,nonneg);
       [[fallthrough]];
     case 2:
       thparse_double(sv,d2,args[1]);
       if ((sv != TT_SV_NUMBER))
-        throw thexception(fmt::format("invalid number -- {}", args[1]));
+        throw thexception(std::format("invalid number -- {}", args[1]));
       d2 = lentf.transform(d2);
       check_num(d2,nonneg);
       [[fallthrough]];
     case 1:
       thparse_double(sv,d1,args[0]);
       if ((sv != TT_SV_NUMBER))
-        throw thexception(fmt::format("invalid number -- {}", args[0]));
+        throw thexception(std::format("invalid number -- {}", args[0]));
       d1 = lentf.transform(d1);
       check_num(d1,nonneg);
   }
@@ -1766,7 +1767,7 @@ static bool is_copy_src(thlayoutln const &ll) {
 void thlayout::process_copy() {
   // ak je locknuty -> tak warning a koniec
   if (this->lock) {
-    thwarning(fmt::format("{} -- recursive layout copying", this->throw_source()));
+    thwarning(std::format("{} -- recursive layout copying", this->throw_source()));
     return;
   }
   this->lock = true;
@@ -1779,7 +1780,7 @@ void thlayout::process_copy() {
     // najdeme si layout podla mena
     thlayout * srcl = this->db->get_layout(csp->line);
     if (srcl == NULL) {
-      thwarning(fmt::format("{} -- source layout not found -- {}", this->throw_source(), csp->line));
+      thwarning(std::format("{} -- source layout not found -- {}", this->throw_source(), csp->line));
     } else {
       // ak ma este nevyriesene zavislosti
       srcl->process_copy();
@@ -2232,19 +2233,19 @@ void thlayout_map_image::parse(char ** args, const char * cpath) {
 
   thparse_double(sv,this->m_x,args[0]);
   if (sv != TT_SV_NUMBER)
-    throw thexception(fmt::format("invalid number -- {}",args[0]));
+    throw thexception(std::format("invalid number -- {}",args[0]));
   if ((this->m_x < -100.0) || (this->m_x > 200.0))
-    throw thexception(fmt::format("number between -100.0 - 200.0 expected -- {}",args[0]));
+    throw thexception(std::format("number between -100.0 - 200.0 expected -- {}",args[0]));
 
   thparse_double(sv,this->m_y,args[1]);
   if (sv != TT_SV_NUMBER)
-    throw thexception(fmt::format("invalid number -- {}",args[1]));
+    throw thexception(std::format("invalid number -- {}",args[1]));
   if ((this->m_y < -100.0) || (this->m_y > 200.0))
-    throw thexception(fmt::format("number between -100.0 - 200.0 expected -- {}",args[1]));
+    throw thexception(std::format("number between -100.0 - 200.0 expected -- {}",args[1]));
 
   sv = thmatch_token(args[2],thtt_layout_map_header);
   if (sv == TT_LAYOUT_MAP_HEADER_UNKNOWN)
-    throw thexception(fmt::format("invalid map-image align switch -- {}",args[2]));
+    throw thexception(std::format("invalid map-image align switch -- {}",args[2]));
   this->m_align = sv;
 
   if (strlen(args[3]) == 0)

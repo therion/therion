@@ -32,12 +32,11 @@
 #include "thchenc.h"
 #include "thparse.h"
 
-#include <fmt/format.h>
-
 #include <cctype>
 #include <cmath>
 #include <cstring>
 #include <set>
+#include <format>
 
 thattr::thattr()
 {
@@ -399,7 +398,7 @@ void thattr::export_dbf(const char * fname, int encoding)
   this->analyze_fields();
   h = DBFCreate(fname);
   if (h == NULL) {
-    thwarning(fmt::format("unable to open file for output -- {}", fname));
+    thwarning(std::format("unable to open file for output -- {}", fname));
     return;
   }
 
@@ -420,7 +419,7 @@ void thattr::export_dbf(const char * fname, int encoding)
     }
     cf->m_xdbf_field = DBFAddField(h, cf->m_xdbf_name.c_str(), ftype, cf->m_xdbf_width, cf->m_xdbf_decimals); 
     if (cf->m_xdbf_field == -1) {
-      thwarning(fmt::format("error writing to {}", fname));
+      thwarning(std::format("error writing to {}", fname));
       goto EXPORT_DBF_EXIT;
     }
   }
@@ -478,17 +477,13 @@ void thattr::export_mp_object_begin(FILE * f, long user_id)
   thattr_field * cf;
   thattr_id2attr_map::iterator ai;
   thattr_field_list::iterator fli;
-  std::string enc;
-
-  std::string news;
 
   for(fli = this->m_field_list.begin(); fli != this->m_field_list.end(); ++fli) {
     cf = &(*fli);
     ai = o->m_attributes.find(cf->m_id);
     if (ai != o->m_attributes.end()) {
       ca = &(ai->second);
-      news = ca->m_val_string;
-      thdecode_mp(&enc, news.c_str());
+      const auto enc = thdecode_mp(ca->m_val_string);
       fprintf(f,"string %s;\n", cf->m_xmp_name.c_str());
       fprintf(f,"%s := \"%s\";\n", cf->m_xmp_name.c_str(), enc.c_str());
     }
@@ -535,7 +530,7 @@ void thattr::export_txt(const char * fname, int /*encoding*/) // TODO unused par
 
   f = fopen(fname, "wb");
   if (f == NULL) {
-    thwarning(fmt::format("unable to open file for output -- {}", fname));
+    thwarning(std::format("unable to open file for output -- {}", fname));
     return;
   }
 
@@ -596,7 +591,7 @@ void thattr::export_kml(const char * fname, const char * name_field, const char 
   
   f = fopen(fname, "wb");
   if (f == NULL) {
-    thwarning(fmt::format("unable to open file for output -- {}", fname));
+    thwarning(std::format("unable to open file for output -- {}", fname));
     return;
   }
 
@@ -670,7 +665,7 @@ void thattr::export_html(const char * fname, const char * title, int /*encoding*
 
   f = fopen(fname, "wb");
   if (f == NULL) {
-    thwarning(fmt::format("unable to open file for output -- {}", fname));
+    thwarning(std::format("unable to open file for output -- {}", fname));
     return;
   }
 

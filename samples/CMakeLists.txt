@@ -96,7 +96,7 @@ function(therion_add_sample_with_ref SAMPLE_NAME THCONFIG)
 
         add_custom_target(
             ${TARGET_NAME}
-            DEPENDS ${OUTFILE}
+            DEPENDS ${CMAKE_CURRENT_BINARY_DIR}/${OUTFILE}
             COMMAND diff -ub ${OUTFILE} ${CMAKE_CURRENT_SOURCE_DIR}/${OUTFILE}.ref
             WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
         )
@@ -129,3 +129,5 @@ add_subdirectory(tests/import-splays-issue-591)
 add_subdirectory(tests/continuation-list-regression-629)
 add_subdirectory(tests/artificial-flag-issue-571)
 add_subdirectory(tests/copyright-licence)
+add_subdirectory(tests/loop-closure-fixed-stddev)
+add_subdirectory(tests/shotattr-issue-571)

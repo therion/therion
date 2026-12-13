@@ -41,7 +41,7 @@
 #include "thparse.h"
 #include "therion.h"
 
-#include <fmt/format.h>
+#include <format>
 
 thexpdb::thexpdb() {
   this->format = TT_EXPDB_FMT_UNKNOWN;
@@ -57,19 +57,19 @@ void thexpdb::parse_options(int & argx, int nargs, char ** args)
     case TT_EXPDB_OPT_FORMAT:  
       argx++;
       if (argx >= nargs)
-        throw thexception(fmt::format("missing format -- \"{}\"",args[optx]));
+        throw thexception(std::format("missing format -- \"{}\"",args[optx]));
       this->format = thmatch_token(args[argx], thtt_expdb_fmt);
       if (this->format == TT_EXPDB_FMT_UNKNOWN)
-        throw thexception(fmt::format("unknown format -- \"{}\"", args[argx]));
+        throw thexception(std::format("unknown format -- \"{}\"", args[argx]));
       argx++;
       break;
     case TT_EXPDB_OPT_ENCODING:  
       argx++;
       if (argx >= nargs)
-        throw thexception(fmt::format("missing encoding -- \"{}\"",args[optx]));
+        throw thexception(std::format("missing encoding -- \"{}\"",args[optx]));
       this->encoding = thmatch_token(args[argx], thtt_encoding);
       if (this->encoding == TT_UNKNOWN_ENCODING)
-        throw thexception(fmt::format("unknown encoding -- \"{}\"", args[argx]));
+        throw thexception(std::format("unknown encoding -- \"{}\"", args[argx]));
       argx++;
       break;
     default:
@@ -135,16 +135,16 @@ void thexpdb::export_sql_file(class thdatabase * dbp)
   ni = dbp->db1d.get_tree_size();
   
 #ifdef THDEBUG
-  thprint(fmt::format("\n\nwriting {}\n", fnm));
+  thprint(std::format("\n\nwriting {}\n", fnm));
 #else
-  thprint(fmt::format("writing {} ... ", fnm));
+  thprint(std::format("writing {} ... ", fnm));
   thtext_inline = true;
 #endif 
       
   FILE * sqlf;
   sqlf = fopen(fnm,"wb");
   if (sqlf == NULL) {
-    thwarning(fmt::format("can't open {} for output",fnm));
+    thwarning(std::format("can't open {} for output",fnm));
     return;
   }
   this->register_output(fnm);
@@ -164,7 +164,8 @@ void thexpdb::export_sql_file(class thdatabase * dbp)
   double adx, ady, adz;
   unsigned survey_name = 1, survey_full_name = 1, centreline_title = 1,
     survey_title = 1, person_name = 1, person_surname = 1, // station_type = 4,
-    station_name = 4; //station_comment = 4,
+    station_name = 4, //station_comment = 4,
+    shot_attr_name = 1, shot_attr_value = 1;
 
 
   // survey
@@ -242,6 +243,10 @@ void thexpdb::export_sql_file(class thdatabase * dbp)
         
       fprintf(sqlf,"create table SHOT_FLAG "
         "(SHOT_ID integer, FLAG char(3));\n");
+
+      fprintf(sqlf,"create table SHOT_ATTRIBUTE "
+        "(SHOT_ID integer, NAME varchar(%d), VALUE varchar(%d));\n",
+        shot_attr_name, shot_attr_value);
               
 	  fprintf(sqlf,"create table MAPS "
         "(ID integer, SURVEY_ID integer, NAME varchar(%d), TITLE varchar(%d), PROJID integer, LENGTH real, DEPTH real);\n",
@@ -374,6 +379,18 @@ void thexpdb::export_sql_file(class thdatabase * dbp)
                   fprintf(sqlf,"insert into SHOT_FLAG values(%ld, 'spl');\n", shotx);
                 if ((lei->flags & TT_LEGFLAG_ARTIFICIAL) != TT_LEGFLAG_NONE)
                   fprintf(sqlf,"insert into SHOT_FLAG values(%ld, 'art');\n", shotx);
+                for (const auto & [name, value] : lei->attr) {
+                  const auto encoded_name = encodestr(name.c_str());
+                  const auto encoded_value = encodestr(value);
+                  fprintf(sqlf,"insert into SHOT_ATTRIBUTE values(%ld, %s, %s);\n",
+                    shotx, encoded_name.c_str(), encoded_value.c_str());
+                }
+              } else {
+                // first pass: measure the varchar widths, like the other tables
+                for (const auto & [name, value] : lei->attr) {
+                  check_strlen(shot_attr_name, encodestr(name.c_str()));
+                  check_strlen(shot_attr_value, encodestr(value));
+                }
               }
             }
           }
@@ -438,16 +455,16 @@ void thexpdb::export_csv_file(class thdatabase * dbp) {
   const char * fnm = this->get_output("cave.csv");
 
 #ifdef THDEBUG
-  thprint(fmt::format("\n\nwriting {}\n", fnm));
+  thprint(std::format("\n\nwriting {}\n", fnm));
 #else
-  thprint(fmt::format("writing {} ... ", fnm));
+  thprint(std::format("writing {} ... ", fnm));
   thtext_inline = true;
 #endif
 
   FILE * out;
   out = fopen(fnm, "wb");
   if (out == NULL) {
-    thwarning(fmt::format("can't open {} for output", fnm));
+    thwarning(std::format("can't open {} for output", fnm));
     return;
   }
   this->register_output(fnm);

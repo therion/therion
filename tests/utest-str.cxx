@@ -111,10 +111,40 @@ TEST_CASE("thencode")
     CHECK(thencode("\xE4" "bc", TT_ISO8859_1) == "\xC3\xA4" "bc");
 }
 
+TEST_CASE("thdecode_tex")
+{
+    CHECK(thdecode_tex("") == "");
+    CHECK(thdecode_tex("plain text") == "plain text");
+    CHECK(thdecode_tex(R"(%_&$#@~`^*\{}|")") == R"(\%\_\&\$\#\@\~\`\^\*\\\{\}\|\")");
+    CHECK(thdecode_tex("room_1 & 50%") == R"(room\_1 \& 50\%)");
+    CHECK(thdecode_tex("caf\xC3\xA9") == "caf\xC3\xA9");
+}
+
 TEST_CASE("thdecode_sql")
 {
     CHECK(thdecode_sql("") == "NULL");
     CHECK(thdecode_sql("SELECT Lorem FROM Ipsum;") == "'SELECT Lorem FROM Ipsum;'");
     CHECK(thdecode_sql("Let's test quotes.") == "'Let''s test quotes.'");
     CHECK(thdecode_sql("'''''") == "''''''''''''");
+}
+
+TEST_CASE("thdecode_mp")
+{
+    CHECK(thdecode_mp("") == "");
+    CHECK(thdecode_mp("plain text") == "plain text");
+    CHECK(thdecode_mp("a\tb\nc") == "a b c");
+    CHECK(thdecode_mp("say \"hello\"") == "say \"&dtto&\"hello\"&dtto&\"");
+    CHECK(thdecode_mp("caf\xC3\xA9") == "caf\xC3\xA9");
+    CHECK(thdecode_mp("caf\xC3\xA9\t\"x\"\nend") == "caf\xC3\xA9 \"&dtto&\"x\"&dtto&\" end");
+}
+
+TEST_CASE("thdecode_arg")
+{
+    CHECK(thdecode_arg("") == "");
+    CHECK(thdecode_arg("plain-argument") == "plain-argument");
+    CHECK(thdecode_arg("caf\xC3\xA9") == "caf\xC3\xA9");
+    CHECK(thdecode_arg("with space") == R"("with space")");
+    CHECK(thdecode_arg(R"(say "hello")") == R"("say ""hello""")");
+    CHECK(thdecode_arg("line\tbreak\n") == "\"line\tbreak\n\"");
+    CHECK(thdecode_arg("control\x01byte") == "\"control\x01byte\"");
 }

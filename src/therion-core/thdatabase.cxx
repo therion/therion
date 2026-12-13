@@ -54,8 +54,10 @@
 #include "thparse.h"
 #include "therion.h"
 
-#include <fmt/ostream.h>
-
+#include <cstring>
+#include <format>
+#include <iostream>
+#include <print>
 
 const char * thlibrarydata_init_text =
 R"(/**
@@ -189,7 +191,7 @@ void thdatabase::check_context(class thdataobject * optr) {
         misscmd = "scrap";
         break;
     }
-    throw thexception(fmt::format("missing {} before {} command", misscmd, cmdname));
+    throw thexception(std::format("missing {} before {} command", misscmd, cmdname));
   }
 }
 
@@ -236,7 +238,7 @@ void thdatabase::insert(std::unique_ptr<thdataobject> unique_optr)
     if (this->object_map.find(thobjectid(optr->name,csurvey_id)) !=
         this->object_map.end()) {
       optr_name = optr->get_name();  
-      throw thexception(fmt::format("duplicate object name -- {}", optr_name));
+      throw thexception(std::format("duplicate object name -- {}", optr_name));
     }
   }
   
@@ -248,7 +250,7 @@ void thdatabase::insert(std::unique_ptr<thdataobject> unique_optr)
       // let's check, if name of endsurvey is correct
       if (strlen(optr->name) > 0) {
         if (strcmp(optr->name, csurveyptr->name) != 0)
-          throw thexception(fmt::format("survey - endsurvey names don't match -- {} - {}",
+          throw thexception(std::format("survey - endsurvey names don't match -- {} - {}",
             csurveyptr->name, optr->name));
       }
 
@@ -275,7 +277,7 @@ void thdatabase::insert(std::unique_ptr<thdataobject> unique_optr)
       // let's check, if name of endsurvey is correct
       if (strlen(optr->name) > 0) {
         if (strcmp(optr->name, cscrapptr->name) != 0)
-          throw thexception(fmt::format("scrap - endscrap names don't match -- {} - {}",
+          throw thexception(std::format("scrap - endscrap names don't match -- {} - {}",
             cscrapptr->name, optr->name));
       }
       this->ccontext = THCTX_SURVEY;
@@ -382,7 +384,7 @@ thsurvey * thdatabase::get_survey(const char * sn, thsurvey * ps)
   if (xxx != NULL)
     return xxx;
   else
-    throw thexception(fmt::format("survey does not exist -- {}", sn));
+    throw thexception(std::format("survey does not exist -- {}", sn));
 }
 
 
@@ -565,7 +567,7 @@ void thdatabase::end_insert()
   if (this->csurveyptr->id != this->fsurveyptr->id) {
     thdb_revision_set_type::iterator ii = 
         this->revision_set.find(threvision(this->csurveyptr->id, 0));
-    therror(fmt::format("{} [{}] -- incomplete survey - endsurvey pair -- {}",
+    therror(std::format("{} [{}] -- incomplete survey - endsurvey pair -- {}",
       ii->srcf.name, ii->srcf.line, this->csurveyptr->full_name));
   }
 }
@@ -592,7 +594,7 @@ class thdataobject * thdatabase::revise(char * nn, class thsurvey * fathersptr,
     thsurveyname xxx = thsurveyname(sfullname);
     iii = this->survey_map.find(xxx);
     if (iii == this->survey_map.end())
-      throw thexception(fmt::format("unknown survey -- {}",nn));
+      throw thexception(std::format("unknown survey -- {}",nn));
     else {
       fsid = iii->second->id;
     }
@@ -645,112 +647,90 @@ class thscrap * thdatabase::get_current_scrap()
 
 void thdatabase::insert_grade(std::unique_ptr<thdataobject> optr)
 {
-//  thdb_grade_map_type::iterator gi = 
-//    this->grade_map.find(thsurveyname(optr->get_name()));
-    
-//  if ((gi == this->grade_map.end()) || 
-//      (thcmdln.get_print_state() == THPS_LIB_SRC)) {
-    // insert grade
-    this->grade_map[thsurveyname(optr->get_name())] = optr.get();
+    auto* grade = dynamic_cast<thgrade*>(optr.get());
+    if (!grade) {
+        throw thexception("inserted object is not a grade");
+    }
+
+    this->grade_map[optr->get_name()] = grade;
     this->object_list.push_back(std::move(optr));
-//  }
-//  else
-//    ththrow("survey grade already exists -- {}",optr->get_name());
-  
 }
  
  
 void thdatabase::insert_layout(std::unique_ptr<thdataobject> optr)
 {
-//  thdb_layout_map_type::iterator gi = 
-//    this->layout_map.find(thsurveyname(optr->get_name()));
-    
-//  if ((gi == this->layout_map.end()) || 
-//      (thcmdln.get_print_state() == THPS_LIB_SRC)) {
-    // insert grade
-    this->layout_map[thsurveyname(optr->get_name())] = optr.get();
+    auto* layout = dynamic_cast<thlayout*>(optr.get());
+    if (!layout) {
+        throw thexception("inserted object is not a layout");
+    }
+
+    this->layout_map[optr->get_name()] = layout;
     this->object_list.push_back(std::move(optr));
-//  }
-//  else
-//    ththrow("map layout already exists -- {}",optr->get_name());
-  
 }
 
 void thdatabase::insert_lookup(std::unique_ptr<thdataobject> optr)
 {
-//  thdb_layout_map_type::iterator gi = 
-//    this->layout_map.find(thsurveyname(optr->get_name()));
-    
-//  if ((gi == this->layout_map.end()) || 
-//      (thcmdln.get_print_state() == THPS_LIB_SRC)) {
-    // insert grade
-    this->lookup_map[thsurveyname(optr->get_name())] = optr.get();
+    auto* lookup = dynamic_cast<thlookup*>(optr.get());
+    if (!lookup) {
+        throw thexception("inserted object is not a lookup");
+    }
+
+    this->lookup_map[optr->get_name()] = lookup;
     this->object_list.push_back(std::move(optr));
-//  }
-//  else
-//    ththrow("map layout already exists -- {}",optr->get_name());
-  
 }
  
  
-class thgrade * thdatabase::get_grade(char * gname)
+class thgrade * thdatabase::get_grade(std::string_view gname)
 {
-  thdb_grade_map_type::iterator gi = 
-    this->grade_map.find(gname);
-  if (gi == this->grade_map.end())
-    return NULL;
-  else
-    return dynamic_cast<thgrade*>(gi->second);
+  if (auto it = this->grade_map.find(gname); it != this->grade_map.end()) {
+    return it->second;
+  }
+
+  return nullptr;
 }
 
 
-class thlayout * thdatabase::get_layout(const char * gname)
+class thlayout * thdatabase::get_layout(std::string_view gname)
 {
-  thdb_layout_map_type::iterator gi = 
-    this->layout_map.find(gname);
-  if (gi == this->layout_map.end())
-    return NULL;
-  else
-    return dynamic_cast<thlayout*>(gi->second);
+  if (auto it = this->layout_map.find(gname); it != this->layout_map.end()) {
+    return it->second;
+  }
+
+  return nullptr;
 }
 
 
-class thlookup * thdatabase::get_lookup(const char * gname)
+class thlookup * thdatabase::get_lookup(std::string_view gname)
 {
-  thdb_layout_map_type::iterator gi = 
-    this->lookup_map.find(gname);
-  if (gi == this->lookup_map.end())
-    return NULL;
-  else
-    return dynamic_cast<thlookup*>(gi->second);
+  if (auto it = this->lookup_map.find(gname); it != this->lookup_map.end()) {
+    return it->second;
+  }
+
+  return nullptr;
 }
 
 
 void thdatabase::self_print_library(std::ostream& out)
 {
-  fmt::print(out, "{}", thlibrarydata_init_text);
+  std::print(out, "{}", thlibrarydata_init_text);
 
   // print survey grades
-  fmt::print(out, "{}", thlibrarydata_grades_text);
-  thdb_grade_map_type::iterator gi = this->grade_map.begin();
-  while (gi != this->grade_map.end()) {
-    fmt::print(out, "\n\tpgrade = thdb.create<thgrade>(thobjectsrc(\"therion\",0));\n");
-    dynamic_cast<thgrade*>(gi->second)->self_print_library(out);
-    gi++;
-    fmt::print(out, "\tthdb.insert(std::move(pgrade));\n");
+  std::print(out, "{}", thlibrarydata_grades_text);
+  for (const auto& [name, grade]: this->grade_map) {
+    std::print(out, "\n\tpgrade = thdb.create<thgrade>(thobjectsrc(\"therion\",0));\n");
+    grade->self_print_library(out);
+    std::print(out, "\tthdb.insert(std::move(pgrade));\n");
   }
-  fmt::print(out, "}}\n\n");
+  std::print(out, "}}\n\n");
 
   // print map layouts
-  fmt::print(out, "{}", thlibrarydata_layouts_text);
-  thdb_layout_map_type::iterator li = this->layout_map.begin();
-  while (li != this->layout_map.end()) {
-    fmt::print(out, "\n\tplayout = thdb.create<thlayout>(thobjectsrc(\"therion\",0));\n");
-    dynamic_cast<thlayout*>(li->second)->self_print_library(out);
-    li++;
-    fmt::print(out, "\tthdb.insert(std::move(playout));\n");
+  std::print(out, "{}", thlibrarydata_layouts_text);
+  for (const auto& [name, layout]: this->layout_map) {
+    std::print(out, "\n\tplayout = thdb.create<thlayout>(thobjectsrc(\"therion\",0));\n");
+    layout->self_print_library(out);
+    std::print(out, "\tthdb.insert(std::move(playout));\n");
   }
-  fmt::print(out, "}}\n\n");
+  std::print(out, "}}\n\n");
   
 }
 

@@ -45,7 +45,7 @@
 
 #include <Magick++/Image.h>
 
-#include <fmt/format.h>
+#include <format>
 
 thmbuffer thparse_mbuff;
 
@@ -53,7 +53,7 @@ template <typename Comparator>
 int binary_search_token(std::string_view token, std::span<const thstok> tab, Comparator cmp)
 {
   if (tab.empty())
-    throw thexception(fmt::format("empty lookup table when searching for token '{}'", token));
+    throw thexception(std::format("empty lookup table when searching for token '{}'", token));
 
   // binary search, we leave out the last item
   auto it = std::ranges::lower_bound(tab.begin(), std::prev(tab.end()), token, cmp, &thstok::s);
@@ -257,7 +257,7 @@ void thsplit_args_postp_quotes(char * buf)
     idx = 0;
   while (idx < bl) {
     if (*buf == '"') {
-      strcpy(buf, buf+1);
+      memmove(buf, buf + 1, strlen(buf));
       bl--;
     }
     buf++;
@@ -631,58 +631,33 @@ void thdecode_tcl(std::string * dest, const char * src)
   *dstp = 0;
 }
 
-
-
-void thdecode_mp(std::string * dest, const char * src)
+std::string thdecode_mp(std::string_view src)
 {
-  size_t srcln = strlen(src), srcx = 0;
-  unsigned char * srcp, * dstp;
-  dest->resize(srcln * 8 + 1);  // check buffer size
-  srcp = (unsigned char*) src;
-  dstp = (unsigned char*) dest->c_str();
-  while (srcx < srcln) {
-    if (*srcp < 32) {
-        *dstp = ' ';
+  std::string result;
+  result.reserve(src.length());
+
+  for (const char c : src)
+  {
+    if (static_cast<unsigned char>(c) < 32) {
+      result += ' ';
+    } else if (c == '"') {
+      result += "\"&dtto&\"";
     } else {
-      if (*srcp == '"') {
-        *dstp = '"';
-        dstp++;
-        *dstp = '&';
-        dstp++;
-        *dstp = 'd';
-        dstp++;
-        *dstp = 't';
-        dstp++;
-        *dstp = 't';
-        dstp++;
-        *dstp = 'o';
-        dstp++;
-        *dstp = '&';
-        dstp++;
-      }
-      *dstp = *srcp;  
+      result += c;
     }
-    srcx++;
-    srcp++;
-    dstp++;
   }
-  // end destination string with 0
-  *dstp = 0;
+
+  return result;
 }
 
-
-
-void thdecode_tex(std::string * dest, const char * src)
+std::string thdecode_tex(std::string_view src)
 {
+  std::string result;
+  result.reserve(src.length());
 
-  size_t srcln = strlen(src), srcx = 0;
-  unsigned char * srcp, * dstp;
-//  unsigned num;
-  dest->resize(srcln * 8 + 1);  // check buffer size
-  srcp = (unsigned char*) src;
-  dstp = (unsigned char*) dest->c_str();
-  while (srcx < srcln) {
-    switch (*srcp) {
+  for (const char c : src)
+  {
+    switch (c) {
       case '%':
       case '_':
       case '&':
@@ -698,23 +673,16 @@ void thdecode_tex(std::string * dest, const char * src)
       case '}':
       case '|':
       case '"':
-        *dstp = '\\';
-        dstp++;
-        *dstp = *srcp;  
+        result += '\\';
         break;      
       default:
-        *dstp = *srcp;  
         break;
     }
-    srcx++;
-    srcp++;
-    dstp++;
+    result += c;
   }
-  // end destination string with 0
-  *dstp = 0;
-  
-}
 
+  return result;
+}
 
 void thdecode_utf2tex(std::string * dest, const char * src)
 {
@@ -821,60 +789,31 @@ std::string thdecode_sql(std::string_view src)
   return result;
 }
 
-
-
-void thdecode_arg(std::string * dest, const char * src)
+std::string thdecode_arg(std::string_view src)
 {
-
-  size_t srcln = strlen(src), srcx;
-  unsigned char * srcp, * dstp;
-  
-//  unsigned num;
-  srcx = 0;
-  srcp = (unsigned char*) src;
-
-  // rychlo prescanuje, an nenajde whitespace, tak len skopiruje
-  bool quickcpy = true;
-  while (srcx < srcln) {
-    if (*srcp <= 32) {
-      quickcpy = false;
-      break;
-    }
-    srcp++;
-    srcx++;
-  }  
-  
-  if (quickcpy) {
-    dest->assign(src);
-    return;
+  // just return the input unchanged if there are no whitespace characters
+  if (std::ranges::none_of(src,
+        [](const char c){ return static_cast<unsigned char>(c) <= 32; }))
+  {
+    return std::string{src};
   }
-  
-  // zaciatocna uvodzovka
-  dest->resize(srcln * 8 + 3);  // check buffer size
-  srcx = 0;
-  srcp = (unsigned char*) src;
-  dstp = (unsigned char*) dest->c_str();
-  *dstp = '"';
-  dstp++;
-  while (srcx < srcln) {
-    if (*srcp == '"') {
-      *dstp = '"';
-      dstp++;
+
+  std::string result;
+  result.reserve(src.length());
+
+  result += '"';
+  for (const char c : src)
+  {
+    if (c == '"')
+    {
+      result += '"';
     }
-    *dstp = *srcp;  
-    srcx++;
-    srcp++;
-    dstp++;
+    result += c;
   }
-  // end destination string with 0
-  *dstp = '"';
-  dstp++;
-  *dstp = 0;
-  
+  result += '"';
+
+  return result;
 }
-
-
-
 
 void thparse_altitude(const char * src, double & altv, double & fixv)
 {
@@ -905,13 +844,13 @@ void thparse_altitude(const char * src, double & altv, double & fixv)
       ux = 1;
       break;
     default:
-      throw thexception(fmt::format("invalid altitude specification -- {}",src));
+      throw thexception(std::format("invalid altitude specification -- {}",src));
   }
 
   if (parsev) {
     thparse_double(sv,altv,pars[0]);
     if ((sv != TT_SV_NUMBER) && (sv != TT_SV_NAN))
-      throw thexception(fmt::format("invalid altitude value -- {}", pars[0]));
+      throw thexception(std::format("invalid altitude value -- {}", pars[0]));
     if (sv == TT_SV_NAN)
       altv = 0.0;
   }
@@ -942,7 +881,7 @@ void thparse_image(const char * fname, double & width, double & height, double &
     else if (format == "PNG")
       type = TT_IMG_TYPE_PNG;
     else
-      throw thexception(fmt::format("file format not supported -- {}", fname));
+      throw thexception(std::format("file format not supported -- {}", fname));
 
     width = image.columns();
     height = image.rows();
@@ -950,7 +889,7 @@ void thparse_image(const char * fname, double & width, double & height, double &
     double xdpi = image.xResolution();
     double ydpi = image.yResolution();
     if (xdpi != ydpi)
-      throw thexception(fmt::format("X and Y image resolution not equal -- {}", fname));
+      throw thexception(std::format("X and Y image resolution not equal -- {}", fname));
 
     if (image.resolutionUnits() == Magick::PixelsPerCentimeterResolution) {
       xdpi = std::round(xdpi * 2.54);
@@ -967,13 +906,13 @@ void thparse_image(const char * fname, double & width, double & height, double &
       dpi = xdpi;
   }
   catch (const Magick::Exception& e) {
-    throw thexception(fmt::format("unable to read image {}", fname), e);
+    throw thexception(std::format("unable to read image {}", fname), e);
   }
 
 #ifdef THDEBUG
-  thprint(fmt::format("\nIMAGE FILE:{}\n", fname));
-  thprint(fmt::format(  "       DPI:{:.0f}\n", dpi));
-  thprint(fmt::format(  "      SIZE:{:.0f} x {:.0f}\n\n", width, height));
+  thprint(std::format("\nIMAGE FILE:{}\n", fname));
+  thprint(std::format(  "       DPI:{:.0f}\n", dpi));
+  thprint(std::format(  "      SIZE:{:.0f} x {:.0f}\n\n", width, height));
 #endif
 }
 

@@ -196,13 +196,6 @@ void thparse_length(int & sv, double & dv, const char * src);
 void thparse_double_dms(int & sv, double & dv, const char * src); 
 
 /**
- * Update double value (with check for special values).
- */
- 
-#define thupdate_double(ov, uv) if (!(thisnan(uv))) ov = uv
-
-
-/**
  * Split given string into first word and the rest.
  */
  
@@ -297,10 +290,11 @@ void thdecode_tcl(std::string * dest, const char * src);
 
 
 /**
- * Decode string into TeX format.
+ * @brief Decode string into TeX format.
+ * @param src Input string for escaping.
+ * @return New string with escaped special TeX characters. 
  */
- 
-void thdecode_tex(std::string * dest, const char * src);
+std::string thdecode_tex(std::string_view src);
 void thdecode_utf2tex(std::string * dest, const char * src);
 
 /**
@@ -310,15 +304,17 @@ void thdecode_utf2tex(std::string * dest, const char * src);
  */
 std::string thdecode_sql(std::string_view src);
 
-void thdecode_mp(std::string * dest, const char * src);
-
+/**
+ * @brief Escape special characters for MetaPost.
+ * @param src Input string for escaping.
+ * @return New string with escaped special MetaPost characters.
+ */
+std::string thdecode_mp(std::string_view src);
 
 /**
  * Decode into argument string.
  */
- 
-void thdecode_arg(std::string * dest, const char * src);
-
+std::string thdecode_arg(std::string_view src);
 
 /**
  * Parse altitude value
