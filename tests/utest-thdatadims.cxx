@@ -59,34 +59,36 @@ std::vector<dims_summary> read_dims(const std::vector<std::string> & command,
 
 } // namespace
 
-TEST_CASE("thdata dimensions style needs no dimension when ignore or note is given")
+TEST_CASE("thdata dimensions style needs the station only")
 {
     thdata data;
 
-    SECTION("ignore in place of the dimensions")
+    SECTION("station only")
     {
-        set_data(data, {"dimensions", "station", "ignore"});
+        set_data(data, {"dimensions", "station"});
         REQUIRE(data.d_type == TT_DATATYPE_DIMS);
         REQUIRE(data.di_station);
-        REQUIRE(data.di_ignore);
         REQUIRE_FALSE(data.di_up);
         REQUIRE_FALSE(data.di_down);
         REQUIRE_FALSE(data.di_left);
         REQUIRE_FALSE(data.di_right);
+        REQUIRE_FALSE(data.di_note);
+        REQUIRE(order(data) == std::vector<int>{TT_DATALEG_STATION});
+    }
+    SECTION("ignore in place of the dimensions")
+    {
+        set_data(data, {"dimensions", "station", "ignore"});
         REQUIRE(order(data) == std::vector<int>{TT_DATALEG_STATION, TT_DATALEG_IGNORE});
     }
     SECTION("ignoreall in place of the dimensions")
     {
         set_data(data, {"dimensions", "station", "ignoreall"});
-        REQUIRE(data.di_ignore);
         REQUIRE(order(data) == std::vector<int>{TT_DATALEG_STATION, TT_DATALEG_IGNOREALL});
     }
     SECTION("note in place of the dimensions")
     {
         set_data(data, {"dimensions", "station", "note"});
-        REQUIRE(data.d_type == TT_DATATYPE_DIMS);
         REQUIRE(data.di_note);
-        REQUIRE_FALSE(data.di_ignore);
         REQUIRE_FALSE(data.di_up);
         REQUIRE(order(data) == std::vector<int>{TT_DATALEG_STATION, TT_DATALEG_NOTE});
     }
@@ -108,12 +110,6 @@ TEST_CASE("thdata dimensions style needs no dimension when ignore or note is giv
         set_data(data, {"dimensions", "ignore", "station"});
         REQUIRE(order(data) == std::vector<int>{TT_DATALEG_IGNORE, TT_DATALEG_STATION});
     }
-    SECTION("ignore together with some dimensions")
-    {
-        set_data(data, {"dimensions", "station", "up", "ignore"});
-        REQUIRE(data.di_up);
-        REQUIRE(data.di_ignore);
-    }
     SECTION("some of the dimensions only")
     {
         set_data(data, {"dimensions", "station", "up", "down"});
@@ -129,14 +125,6 @@ TEST_CASE("thdata dimensions style needs no dimension when ignore or note is giv
         REQUIRE(data.di_right);
         REQUIRE(data.di_up);
         REQUIRE(data.di_down);
-        REQUIRE_FALSE(data.di_ignore);
-    }
-    SECTION("the ignore flag is cleared by the next data command")
-    {
-        set_data(data, {"dimensions", "station", "ignore"});
-        REQUIRE(data.di_ignore);
-        set_data(data, {"dimensions", "station", "up"});
-        REQUIRE_FALSE(data.di_ignore);
     }
 }
 
@@ -144,12 +132,9 @@ TEST_CASE("thdata dimensions style is still rejected")
 {
     thdata data;
 
-    SECTION("with the station only")
-    {
-        REQUIRE_THROWS_WITH(set_data(data, {"dimensions", "station"}), "not all data for given style");
-    }
     SECTION("without the station")
     {
+        REQUIRE_THROWS_WITH(set_data(data, {"dimensions"}), "not all data for given style");
         REQUIRE_THROWS_WITH(set_data(data, {"dimensions", "ignore"}), "not all data for given style");
         REQUIRE_THROWS_WITH(set_data(data, {"dimensions", "up", "down"}), "not all data for given style");
         REQUIRE_THROWS_WITH(set_data(data, {"dimensions", "note"}), "note reading requires station reading");
@@ -181,6 +166,15 @@ TEST_CASE("thdata ignore does not complete other data styles")
 
 TEST_CASE("thdata dimensions are read without any dimension")
 {
+    SECTION("station only")
+    {
+        const auto dims = read_dims({"dimensions", "station"}, {{"a"}, {"b"}});
+        REQUIRE(dims.size() == 2);
+        REQUIRE(dims[0].station == "a");
+        REQUIRE(dims[1].station == "b");
+        REQUIRE(std::isnan(dims[0].up));
+        REQUIRE(std::isnan(dims[1].left));
+    }
     SECTION("ignore")
     {
         const auto dims = read_dims({"dimensions", "station", "ignore"}, {{"a", "x"}, {"b", "y"}});

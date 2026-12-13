@@ -79,7 +79,21 @@ enum {
   TT_DATALEG_DIMS,
   TT_DATALEG_IGNORE,
   TT_DATALEG_IGNOREALL,
+  TT_DATALEG_NOTE,
+  TT_DATALEG_NOTEALL,
 };
+
+
+/**
+ * Return true if the reading consumes the rest of the data line.
+ *
+ * Nothing may follow such a reading. Currently `noteall` behaves
+ * exactly like `ignoreall`.
+ */
+
+inline bool thdataleg_consumes_rest_of_line(int reading) {
+  return (reading == TT_DATALEG_IGNOREALL) || (reading == TT_DATALEG_NOTEALL);
+}
 
 
 
@@ -127,6 +141,8 @@ static const thstok thtt_dataleg_comp[] = {
   {"length", TT_DATALEG_LENGTH},
   {"newline", TT_DATALEG_NEWLINE},
   {"northing", TT_DATALEG_NORTHING},
+  {"note", TT_DATALEG_NOTE},
+  {"noteall", TT_DATALEG_NOTEALL},
   {"notebook", TT_DATALEG_NOTES},
   {"notes", TT_DATALEG_NOTES},
   {"pics", TT_DATALEG_PICTURES},

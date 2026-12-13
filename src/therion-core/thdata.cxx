@@ -139,6 +139,7 @@ void thdata::reset_data()
   this->di_down = false;
   this->di_left = false;
   this->di_right = false;
+  this->di_note = false;
   
   this->d_type = TT_DATATYPE_UNKNOWN;
   int i;
@@ -1488,11 +1489,22 @@ void thdata::set_data_data(int nargs, char ** args)
         this->di_right = true;
         break;
 
-      case TT_DATALEG_IGNORE:
+      case TT_DATALEG_NOTE:
+      case TT_DATALEG_NOTEALL:
+        if (this->di_note) {
+          err_duplicate = true;
+          break;
+        }
+        if (this->di_newline) {
+          err_idanl = true;
+          break;
+        }
+        this->di_note = true;
         break;
 
+      case TT_DATALEG_IGNORE:
       case TT_DATALEG_IGNOREALL:
-        break;        
+        break;
         
       default:
         throw thexception(fmt::format("invalid identifier -- {}", args[dix]));
@@ -1511,10 +1523,14 @@ void thdata::set_data_data(int nargs, char ** args)
     // if no errors, no ignoreall - set order  
     this->d_order[dix - 1] = idd;
     this->d_nitems++;
-    if (idd == TT_DATALEG_IGNOREALL)
+    if (thdataleg_consumes_rest_of_line(idd))
       break;
       
   }
+  
+  // a note describes a station, so it needs an interleaved station reading
+  if (this->di_note && !this->di_station)
+    throw thexception("note reading requires station reading");
   
   // check if all the data specified
   bool all_data = false;
@@ -1538,10 +1554,9 @@ void thdata::set_data_data(int nargs, char ** args)
       all_data = this->di_dx || this->di_dy || this->di_dz;
       break;
     case TT_DATATYPE_NOSURVEY:
-      all_data = true;
-      break;
     case TT_DATATYPE_DIMS:
-      all_data = this->di_up || this->di_down || this->di_left || this->di_right;
+      // dimensions are all optional (as in Survex), only stations are needed
+      all_data = true;
       break;
   }
   all_data = all_data &&
@@ -1738,7 +1753,7 @@ void thdata::insert_data_leg(int nargs, char ** args)
   
     if ((carg == nargs) && 
         ((this->d_order[this->d_current] != TT_DATALEG_NEWLINE)
-         && (this->d_order[this->d_current] != TT_DATALEG_IGNOREALL)))
+         && !thdataleg_consumes_rest_of_line(this->d_order[this->d_current])))
       throw thexception("not enough data readings");
   
     switch(this->d_order[this->d_current]) {
@@ -2077,7 +2092,13 @@ void thdata::insert_data_leg(int nargs, char ** args)
         }
         break;
         
+      case TT_DATALEG_NOTE:
+        // the note is read but not processed yet (same as ignore)
+        break;
+
+      case TT_DATALEG_NOTEALL:
       case TT_DATALEG_IGNOREALL:
+        // the rest of the line is skipped (for noteall: not processed yet)
         carg = nargs;
         to_clear = true;
         [[fallthrough]];

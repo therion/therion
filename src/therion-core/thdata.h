@@ -159,7 +159,7 @@ class thdata : public thdataobject {
     di_backlength = {}, di_backbearing = {}, di_backgradient = {},
     di_depth = {}, di_fromdepth = {}, di_todepth = {}, di_depthchange = {}, di_count = {}, di_fromcount = {},
     di_tocount = {}, di_dx = {}, di_dy = {}, di_dz = {}, di_direction = {}, di_newline = {}, di_interleaved = {},
-    di_up = {}, di_down = {}, di_left = {}, di_right = {};
+    di_up = {}, di_down = {}, di_left = {}, di_right = {}, di_note = {};
   
   bool dl_survey_declination_on, dl_declination_north_grid;
   

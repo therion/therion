@@ -533,9 +533,25 @@ the command may be used anywhere.
     fromcount, tocount, northing, easting, altitude,
     up/ceiling\[dimension may be specified as a pair |[<from> <to>\char"5D|,
     meaning the size at the beginning and end of the shot],
-    down/floor, left, right, ignore, ignoreall.
+    down/floor, left, right, \NEW{6.4.1}note, noteall, ignore, ignoreall.
 
     See Survex manual for details.
+
+\NEW{6.4.1}    |note| is a description of a station (a single word or
+    a quoted string) and |noteall| takes the rest of the line as the
+    description. As a note describes a station, it can be used only
+    together with |station| (not with |from| and |to|), at most one
+    of |note| and |noteall| can be given, |note| must precede |newline|
+    and |noteall| (like |ignoreall|) must be the last reading.
+    Notes are currently no processed --- |note| and |noteall| behave
+    like |ignore| and |ignoreall|, they will be treated differently in
+    the future. Use them when the text describes a station and
+    |ignore|/|ignoreall| in other situations.
+
+\NEW{6.4.1}    All passage dimensions may be omitted from the |dimensions|
+    data style, only |station| is required (e.g.\ |data dimensions
+    station note|), so that a station can be listed without any
+    dimensions.
 
     For interleaved data both newline and direction keywords
     are supported. If backward and forward compass or clino

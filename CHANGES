@@ -3,6 +3,10 @@ Therion 6.4.1 (in progress):
 therion:
  * new `artificial' shot flag for man-made passages, excluded from length
    calculations and exported as `art' in the SHOT_FLAG database table
+ * new `note' and `noteall' data readings for station descriptions (as in
+   Survex 1.4.22); for now they are ignored, like `ignore' and `ignoreall'
+ * the `dimensions' data style no longer requires any passage dimension,
+   only `station' (e.g. `data dimensions station note'), as in Survex
 
 Windows installer:
  * use TeXLive 2026 binaries instead of dated W32TeX distribution
