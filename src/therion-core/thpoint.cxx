@@ -1075,7 +1075,7 @@ void thpoint::parse_value(const char * ss, bool is_dist) {
     case TT_POINT_TYPE_EXTRA:
       opt_ok = is_dist;
       if (!opt_ok) {
-          thwarning(std::format("{} [{}] -- using -value with point extra is deprecated, please use -dist instead", this->source.name, this->source.line));
+          thwarning(this->source, "using -value with point extra is deprecated, please use -dist instead");
     	  opt_ok = true;
       }
       break;
