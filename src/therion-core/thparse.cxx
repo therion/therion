@@ -546,54 +546,24 @@ void thparse_double_dms(int & sv, double & dv, const char * src)
   }
 }
 
-void thdecode_c(std::string * dest, const char * src)
+std::string thdecode_c(std::string_view src)
 {
+  std::string result;
+  result.reserve(src.length());
 
-  size_t srcln = strlen(src), srcx = 0;
-  unsigned char * srcp, * dstp;
-  unsigned num;
-  dest->resize(srcln * 8 + 1);  // check buffer size
-  srcp = (unsigned char*) src;
-  dstp = (unsigned char*) dest->c_str();
-  while (srcx < srcln) {
-    if ((*srcp < 32) || (*srcp > 127)) {
-        *dstp = '"';
-        dstp++;
-        *dstp = '"';
-        dstp++;
-        *dstp = '\\';
-        dstp++;
-        *dstp = 'x';
-        dstp++;
-        num = *srcp / 16;
-        if (num < 10)
-          *dstp = '0' + num;
-        else
-          *dstp = 'A' + (num - 10);
-        dstp++;
-        num = *srcp % 16;
-        if (num < 10)
-          *dstp = '0' + num;
-        else
-          *dstp = 'A' + (num - 10);
-        dstp++;
-        *dstp = '"';
-        dstp++;
-        *dstp = '"';
+  for (const char c : src)
+  {
+    if (const auto uc = static_cast<unsigned char>(c); uc < 32 || uc > 127) {
+        result += std::format(R"(""\x{:02X}"")", uc);
     } else {
-      if ((*srcp == '\\') || (*srcp == '"')) {
-        *dstp = '\\';
-        dstp++;
+      if (c == '\\' || c == '"') {
+        result += '\\';
       }
-      *dstp = *srcp;  
+      result += c;
     }
-    srcx++;
-    srcp++;
-    dstp++;
   }
-  // end destination string with 0
-  *dstp = 0;
-  
+
+  return result;
 }
 
 

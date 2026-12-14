@@ -1154,8 +1154,7 @@ void thlayout::self_print_library(std::ostream& out) {
   std::print(out, "\toname = \"{}\";\n", this->get_name());
   std::print(out, "\tplayout->set(thcmd_option_desc(TT_DATAOBJECT_NAME,1),buffer_to_ptr(oname),TT_UTF_8,0);\n");
   // decode title
-  thdecode_c(&(this->db->buff_enc), this->get_title());
-  std::print(out, "\toname = \"{}\";\n", this->db->buff_enc.c_str());
+  std::print(out, "\toname = \"{}\";\n", thdecode_c(this->get_title()));
   std::print(out, "\tplayout->set(thcmd_option_desc(TT_DATAOBJECT_TITLE,1),buffer_to_ptr(oname),TT_UTF_8,0);\n");
 
 
@@ -1316,38 +1315,30 @@ void thlayout::self_print_library(std::ostream& out) {
     std::print(out, "\tplayout->oz = {};\n",this->oz);
 
   std::print(out, "\tplayout->def_origin_label = {};\n", this->def_origin_label);
-  thdecode_c(&(this->db->buff_enc), this->olx);
-  std::print(out, "\tplayout->olx = \"{}\";\n", this->db->buff_enc.c_str());
-  thdecode_c(&(this->db->buff_enc), this->oly);
-  std::print(out, "\tplayout->oly = \"{}\";\n", this->db->buff_enc.c_str());
+  std::print(out, "\tplayout->olx = \"{}\";\n", thdecode_c(this->olx));
+  std::print(out, "\tplayout->oly = \"{}\";\n", thdecode_c(this->oly));
 
   std::print(out, "\tplayout->def_doc_title = {};\n", this->def_doc_title);
-  thdecode_c(&(this->db->buff_enc), this->doc_title);
-  std::print(out, "\tplayout->doc_title = \"{}\";\n", this->db->buff_enc.c_str());
+  std::print(out, "\tplayout->doc_title = \"{}\";\n", thdecode_c(this->doc_title));
   
   std::print(out, "\tplayout->def_doc_comment = {};\n", this->def_doc_comment);
-  thdecode_c(&(this->db->buff_enc), this->doc_comment);
-  std::print(out, "\tplayout->doc_comment = \"{}\";\n", this->db->buff_enc.c_str());
+  std::print(out, "\tplayout->doc_comment = \"{}\";\n", thdecode_c(this->doc_comment));
   
   std::print(out, "\tplayout->def_doc_author = {};\n", this->def_doc_author);
-  thdecode_c(&(this->db->buff_enc), this->doc_author);
-  std::print(out, "\tplayout->doc_author = \"{}\";\n", this->db->buff_enc.c_str());
+  std::print(out, "\tplayout->doc_author = \"{}\";\n", thdecode_c(this->doc_author));
 
   std::print(out, "\tplayout->def_doc_subject = {};\n", this->def_doc_author);
-  thdecode_c(&(this->db->buff_enc), this->doc_subject);
-  std::print(out, "\tplayout->doc_subject = \"{}\";\n", this->db->buff_enc.c_str());
+  std::print(out, "\tplayout->doc_subject = \"{}\";\n", thdecode_c(this->doc_subject));
   
   std::print(out, "\tplayout->def_doc_keywords = {};\n", this->def_doc_keywords);
-  thdecode_c(&(this->db->buff_enc), this->doc_keywords);
-  std::print(out, "\tplayout->doc_keywords = \"{}\";\n", this->db->buff_enc.c_str());
+  std::print(out, "\tplayout->doc_keywords = \"{}\";\n", thdecode_c(this->doc_keywords));
   
   std::print(out, "\tplayout->def_excl_pages = {};\n", this->def_excl_pages);
   std::print(out, "\tplayout->excl_pages = {};\n",(this->excl_pages ? "true" : "false"));
   if (this->excl_list == NULL) {
     std::print(out, "\tplayout->excl_list = NULL;\n");
   } else {
-    thdecode_c(&(this->db->buff_enc), this->excl_list);
-    std::print(out, "\tplayout->excl_list = \"{}\";\n", this->db->buff_enc.c_str());
+    std::print(out, "\tplayout->excl_list = \"{}\";\n", thdecode_c(this->excl_list));
   }
 
   std::print(out, "\tplayout->def_font_setup = {};\n", this->def_font_setup);
@@ -1403,7 +1394,6 @@ void thlayout::self_print_library(std::ostream& out) {
       case TT_LAYOUT_CODE_METAPOST:
       case TT_LAYOUT_CODE_TEX_MAP:
       case TT_LAYOUT_CODE_TEX_ATLAS:
-        thdecode_c(&(this->db->buff_enc), ln->line);
         if (ln->code != last_code) {
           std::print(out, "\tplayout->ccode = ");
           switch (ln->code) {
@@ -1419,7 +1409,7 @@ void thlayout::self_print_library(std::ostream& out) {
           }
           std::print(out, ";\n");
         }
-        std::print(out, "\toname = \"{}\";\n", this->db->buff_enc.c_str());
+        std::print(out, "\toname = \"{}\";\n", thdecode_c(ln->line));
         std::print(out, "\tplayout->set(thcmd_option_desc(0,1),oname,TT_UTF_8,0);\n");
         break;
       case TT_LAYOUT_CODE_SYMBOL_ASSIGN:
@@ -1429,8 +1419,7 @@ void thlayout::self_print_library(std::ostream& out) {
       case TT_LAYOUT_CODE_SYMBOL_SHOW:
       case TT_LAYOUT_CODE_SYMBOL_COLOR:
         if (ln->line != NULL) {
-          thdecode_c(&(this->db->buff_enc), ln->line);
-          std::print(out, "\toname = \"{}\";\n", this->db->buff_enc.c_str());
+          std::print(out, "\toname = \"{}\";\n", thdecode_c(ln->line));
         }
         if (ln->code != TT_LAYOUT_CODE_SYMBOL_DEFAULTS)
           std::print(out, "\tplayout->set(thcmd_option_desc(TT_LAYOUT_SYMBOL_DEFAULTS,0),NULL,TT_UTF_8,0);\n");
