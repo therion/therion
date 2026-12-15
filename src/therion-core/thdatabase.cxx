@@ -351,7 +351,7 @@ void thdatabase::insert(std::unique_ptr<thdataobject> unique_optr)
             survey_optr->full_name_reverse();
           }
 
-          this->survey_map[thsurveyname(survey_optr->full_name)] = survey_optr;
+          this->survey_map[survey_optr->full_name] = survey_optr;
           this->csurveyptr = survey_optr;
           this->lcsobjectptr = survey_optr->loptr;
           
@@ -391,15 +391,13 @@ thsurvey * thdatabase::get_survey(const char * sn, thsurvey * ps)
 
 thsurvey * thdatabase::get_survey_noexc(const char * sn, thsurvey * ps)
 {
-  thdb_survey_map_type::iterator si;
-  
   if (sn != NULL) {
     this->buff_tmp.assign(sn);
     if ((ps != NULL) && (ps->id != this->fsurveyptr->id)) {
       this->buff_tmp.append(".");
       this->buff_tmp.append(ps->full_name);
     }
-    si = this->survey_map.find(thsurveyname(this->buff_tmp.c_str()));
+    auto si = this->survey_map.find(this->buff_tmp);
     if (si != this->survey_map.end())
       return si->second->get_nss();
     else
@@ -417,15 +415,13 @@ thsurvey * thdatabase::get_survey_noexc(const char * sn, thsurvey * ps)
 
 thsurvey * thdatabase::get_exact_survey_noexc(const char * sn, thsurvey * ps)
 {
-  thdb_survey_map_type::iterator si;
-  
   if (sn != NULL) {
     this->buff_tmp.assign(sn);
     if ((ps != NULL) && (ps->id != this->fsurveyptr->id)) {
       this->buff_tmp.append(".");
       this->buff_tmp.append(ps->full_name);
     }
-    si = this->survey_map.find(thsurveyname(this->buff_tmp.c_str()));
+    auto si = this->survey_map.find(this->buff_tmp);
     if (si != this->survey_map.end())
       return si->second;
     else
@@ -577,9 +573,8 @@ class thdataobject * thdatabase::revise(char * nn, class thsurvey * fathersptr,
     thobjectsrc osrc)
 {
   char ** divname;
-  char * objname, * sfullname;
+  char * objname;
   unsigned long fsid;
-  thdb_survey_map_type::iterator iii;
   thdb_object_map_type::iterator jjj;
   thsplit_strings(& this->mbuff_tmp, nn, '@');
   if ((this->mbuff_tmp.get_size() == 2)) {
@@ -590,9 +585,7 @@ class thdataobject * thdatabase::revise(char * nn, class thsurvey * fathersptr,
       this->buff_tmp.append(".");
       this->buff_tmp.append(fathersptr->full_name);
     }
-    sfullname = this->buff_tmp.data();
-    thsurveyname xxx = thsurveyname(sfullname);
-    iii = this->survey_map.find(xxx);
+    auto iii = this->survey_map.find(this->buff_tmp);
     if (iii == this->survey_map.end())
       throw thexception(std::format("unknown survey -- {}",nn));
     else {
