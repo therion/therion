@@ -35,6 +35,7 @@
 #include "thmap.h"
 #include "thlayout.h"
 #include "thtexfonts.h"
+#include <cmath>
 #include "thdatabase.h"
 #include "thparse.h"
 #include "therion.h"
@@ -549,6 +550,15 @@ void thlookup::auto_generate_items() {
     case TT_LAYOUT_CCRIT_ALTITUDE:
     case TT_LAYOUT_CCRIT_DEPTH:
       this->m_autoStat.get_min_max_alt(from, to);
+      if (std::abs(to - from) < 1e-6) {
+        // all stations at the same altitude: one item only, otherwise
+        // rounding noise in interpolated altitudes picks colors from
+        // both ends of the scale
+        tr.m_valueDbl = from;
+        if (this->m_type == TT_LAYOUT_CCRIT_DEPTH) tr.m_valueDbl -= this->m_depth_altitude;
+        this->m_table.push_front(tr);
+        break;
+      }
       for(z = 0; z < 7; z++) {
         tr.m_valueDbl = from + double(z) * ((to - from) / 6);
         if (this->m_type == TT_LAYOUT_CCRIT_DEPTH) tr.m_valueDbl -= this->m_depth_altitude;
@@ -650,7 +660,10 @@ void thlookup::postprocess() {
           else
         	  cp = 0;
           for(nvalid = this->m_table.begin(); nvalid != this->m_table.end(); nvalid++) {
-            thset_color(0, cp, totalp, nvalid->m_color);
+            if (totalp > 0.0)
+              thset_color(0, cp, totalp, nvalid->m_color);
+            else
+              thset_color(0, 0.5, 1.0, nvalid->m_color); // single item: middle of the color range
             nvalid->m_color.defined = 1;
             nvalid->m_color.alpha_correct(tmp_alpha);
             if (this->m_ascending)
