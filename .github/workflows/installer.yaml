@@ -26,6 +26,7 @@ jobs:
             make
             git
             python
+            perl
             mingw-w64-${{ matrix.config.arch }}-freetype
             mingw-w64-${{ matrix.config.arch }}-cmake
             mingw-w64-${{ matrix.config.arch }}-proj
