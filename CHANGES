@@ -3,7 +3,10 @@ Therion 6.4.2 (in progress):
 therion:
  * new `shotattr' command setting user defined attributes on survey shots,
    exported to the SHOT_ATTRIBUTE database table and to the shots3D shapefile
-
+ * optional licence after the name in centreline copyright and scrap
+   -copyright, following Survex 1.4.23. Scrap licences are shown in brackets
+   in map copyrights
+   
 --------------------------------------------------------------------------------
 
 Therion 6.4.1 (2026-11-03):
