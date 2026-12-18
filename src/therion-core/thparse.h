@@ -295,7 +295,11 @@ void thdecode_tcl(std::string * dest, const char * src);
  * @return New string with escaped special TeX characters. 
  */
 std::string thdecode_tex(std::string_view src);
-void thdecode_utf2tex(std::string * dest, const char * src);
+
+/**
+ * @brief Decode UTF-8 string into TeX format.
+ */
+std::string thdecode_utf2tex(std::string_view src);
 
 /**
  * @brief Escape special characters for SQL.

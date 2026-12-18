@@ -1700,8 +1700,7 @@ void thlayout::export_pdftex(FILE * o, thdb2dprj * /*prj*/, char mode) { // TODO
         	last_path = ln->path;
         	fprintf(o, "\\includeprefix={%s}\n", fix_path_slashes(last_path).c_str());
         }
-        thdecode_utf2tex(&(this->db->buff_enc), ln->line);
-        fprintf(o, "%s\n", this->db->buff_enc.c_str());
+        std::println(o, "{}", thdecode_utf2tex(ln->line));
       }
   }
   

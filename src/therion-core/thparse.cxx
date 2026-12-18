@@ -46,6 +46,7 @@
 #include <Magick++/Image.h>
 
 #include <format>
+#include <ranges>
 
 thmbuffer thparse_mbuff;
 
@@ -684,18 +685,11 @@ std::string thdecode_tex(std::string_view src)
   return result;
 }
 
-void thdecode_utf2tex(std::string * dest, const char * src)
+std::string thdecode_utf2tex(std::string_view src)
 {
-
-  static std::string tmpb;
-  tmpb = src;
-  size_t srcln = strlen(src), srcx = 0, tmpl;
-  unsigned char * srcp, * dstp, * wsrcp, *tmpp;
-  dest->assign("");  // check buffer size
-  srcp = (unsigned char*) src;
-  dstp = (unsigned char*) tmpb.c_str();
-  while (srcx < srcln) {
-    switch (*srcp) {
+  // special TeX characters
+  const auto is_separator = [](char c) {
+    switch (static_cast<unsigned char>(c)) {
       case '%':
       case '_':
       case '(':
@@ -716,58 +710,35 @@ void thdecode_utf2tex(std::string * dest, const char * src)
       case '|':
       case '"':
       case ' ':
-      case 9:
-      case 12:
-        *dstp = 0;
-        break;      
+      case '\t':
+      case '\f':
+        return true;
       default:
-        *dstp = *srcp;  
-        break;
+        return false;
     }
-    srcx++;
-    srcp++;
-    dstp++;
-  }
+  };
 
-  // end destination string with 0
-  srcx = 0;
-  srcp = (unsigned char*) src;
-  wsrcp = (unsigned char*) tmpb.c_str();
-  unsigned char single[2];
-  bool isutf8;
-  dstp = &(single[0]);
-  single[1] = 0;
+  // separators define boundaries between chunks
+  const auto same_kind = [&is_separator](char a, char b) {
+    return is_separator(a) == is_separator(b);
+  };
 
-  // copy word by word
-  while(srcx < srcln) {
-    if (*wsrcp == 0) {
-      single[0] = *srcp;
-      dest->append((char*) dstp);
-      srcx++;
-      srcp++;
-      wsrcp++;
+  std::string result;
+  result.reserve(src.size());
+
+  for (auto chunk : src | std::views::chunk_by(same_kind)) {
+    if (is_separator(chunk.front()) ||
+        std::ranges::none_of(chunk, [](char c) { return static_cast<unsigned char>(c) > 127; })) {
+      // copy separators and ASCII text without any change
+      result.append(chunk.begin(), chunk.end());
     } else {
-      isutf8 = false;
-      tmpl = 0;
-      // check if there is some character > 127
-      for(tmpp = wsrcp; *tmpp != 0; tmpp++) {
-        tmpl++;
-        isutf8 = isutf8 || (*tmpp > 127);
-      }
-      if (isutf8) {
-        dest->append(utf2tex((char*) wsrcp).c_str());
-      } else {
-        dest->append((char*) wsrcp);
-      }
-      srcx+=tmpl;
-      srcp+=tmpl;
-      wsrcp+=tmpl;
+      // process UTF-8 string
+      result += utf2tex(std::string(chunk.begin(), chunk.end()));
     }
   }
-  
+
+  return result;
 }
-
-
 
 std::string thdecode_sql(std::string_view src)
 {
