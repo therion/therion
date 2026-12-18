@@ -180,10 +180,12 @@ void thdiag::write(bool failed) noexcept
     return;
   this->written = true;
   this->written_failed = failed;
+  std::filesystem::path tmp_path;
+  std::error_code ec;
   try {
     // write to a temporary file first, so that a reader never sees half a document
     const std::filesystem::path path(this->output_file);
-    auto tmp_path = path;
+    tmp_path = path;
     tmp_path += ".tmp";
     {
       std::ofstream out(tmp_path, std::ios::binary | std::ios::trunc);
@@ -192,20 +194,20 @@ void thdiag::write(bool failed) noexcept
       if (!out)
         throw std::runtime_error(std::format("unable to write {}", tmp_path.string()));
     }
-    std::error_code ec;
     std::filesystem::rename(tmp_path, path, ec);
     if (ec) {
       // the file may exist from an earlier write and not be replaceable on some platforms
-      if (std::filesystem::is_regular_file(path, ec))
-        std::filesystem::remove(path, ec);
+      std::error_code ec2;
+      if (std::filesystem::is_regular_file(path, ec2))
+        std::filesystem::remove(path, ec2);
       std::filesystem::rename(tmp_path, path, ec);
-      if (ec) {
-        std::filesystem::remove(tmp_path, ec);
-        throw std::runtime_error(std::format("unable to write {}", path.string()));
-      }
+      if (ec)
+        throw std::runtime_error(std::format("unable to write {} -- {}", path.string(), ec.message()));
     }
   }
   catch (const std::exception & e) {
+    if (!tmp_path.empty())
+      std::filesystem::remove(tmp_path, ec);
     std::fprintf(stderr, "%s: error writing diagnostics file -- %s\n", thexecute_cmd != nullptr ? thexecute_cmd : "therion", e.what());
   }
 }
