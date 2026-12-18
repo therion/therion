@@ -79,7 +79,7 @@ if input(banner) == 'yes':
   headers = {'Authorization': 'token ' + token, 'Accept': 'application/vnd.github.v3+json'}
   res = requests.post('https://api.github.com/repos/%s/releases' % repo, headers=headers, data=json.dumps(rel_data)).json()
   if 'id' not in res:
-    err('unexpected response while creating a release:\n\n%s\n' % res.text)
+    err('unexpected response while creating a release:\n\n%s\n' % res)
   headers = {'Authorization': 'token ' + token, 'Accept': 'application/vnd.github.v3+json', 'Content-Type': 'text/plain'}
   res = requests.post('https://uploads.github.com/repos/%s/releases/%s/assets?name=%s' % (repo, res['id'], 'therion-%s.tar.gz.asc' % ver),
                 headers=headers, data=signature).json()

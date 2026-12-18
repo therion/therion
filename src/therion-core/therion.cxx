@@ -38,9 +38,9 @@
 #include "thdiag.h"
 #include "thexception.h"
 
-#include <fmt/format.h>
-
+#include <cstring>
 #include <format>
+#include <print>
 
 int therion_exit_state = 2;
 
@@ -115,7 +115,7 @@ static void thprint_impl(const bool verbose, FILE* f, std::string_view msg)
 {
   thlog(msg);
   if (verbose) {
-    fmt::print(f, "{}", msg);
+    std::print(f, "{}", msg);
   }
 }
 

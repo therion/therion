@@ -13,7 +13,6 @@ RUN apt-get update -qq && apt-get upgrade -y && apt-get install -y \
     git \
     imagemagick \
     lcdf-typetools \
-    libfmt-dev \
     libfreetype6-dev \
     libjpeg-dev \
     libpng-dev \

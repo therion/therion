@@ -799,7 +799,7 @@ std::string thdecode_arg(std::string_view src)
   }
 
   std::string result;
-  result.reserve(src.length());
+  result.reserve(src.length() + 2);
 
   result += '"';
   for (const char c : src)

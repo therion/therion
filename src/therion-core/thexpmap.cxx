@@ -26,6 +26,7 @@
  */
  
 #include "thexpmap.h"
+#include <cmath>
 #include "thexporter.h"
 #include "thexception.h"
 #include "thdatabase.h"
@@ -74,10 +75,9 @@
 
 #include <Magick++/Image.h>
 
-#include <fmt/format.h>
-
 #include <cstring>
 #include <format>
+#include <print>
 
 namespace fs = std::filesystem;
 
@@ -1877,11 +1877,13 @@ if (ENC_NEW.NFSS==0) {
     switch (this->layout->color_crit) {
       case TT_LAYOUT_CCRIT_ALTITUDE:
       case TT_LAYOUT_CCRIT_DEPTH:
-    	  LAYOUT.altitudebar = std::format("data.{}",sfig);
     	  sv_min = this->layout->m_lookup->m_table.begin()->m_valueDbl;
     	  for(const auto& ti : this->layout->m_lookup->m_table) {
     		  sv_max = ti.m_valueDbl;
     	  }
+    	  // no bar for a zero range (would divide by zero)
+    	  if (!(std::abs(sv_max - sv_min) > 0.0)) break;
+    	  LAYOUT.altitudebar = std::format("data.{}",sfig);
           fprintf(mpf,"beginfig(%d);\ns_altitudebar(%f, %f, \"%s\")(",
             sfig++, this->layout->units.convert_length(sv_max),
                     this->layout->units.convert_length(sv_min),
@@ -3133,7 +3135,7 @@ thexpmap_xmps thexpmap::export_mp(thexpmapmpxs * out, class thscrap * scrap,
   if (out->layout->is_debug_stationnames() && (!dbg_stnms.empty())) {
     thexpmap_export_mp_bgif;
     for (const auto& str : dbg_stnms)
-      fmt::print(out->file, "{}\n", str);
+      std::print(out->file, "{}\n", str);
   }
   
   // nakoniec scrap name, ak mame zapnuty dany debug mod
