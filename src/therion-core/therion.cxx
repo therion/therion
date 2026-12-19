@@ -35,6 +35,8 @@
 #include "thlang.h"
 #include "thparse.h"
 #include "thlog.h"
+#include "thdiag.h"
+#include "thexception.h"
 
 #include <cstring>
 #include <format>
@@ -48,27 +50,62 @@ bool thtext_inline = false;
 
 char * thexecute_cmd = NULL;
 
-void therror(std::string_view message, [[maybe_unused]] const std::source_location loc)
+namespace {
+
+// text: as printed; message and info: as recorded for the diagnostics file
+[[noreturn]] void therror_impl(std::string_view text, std::string_view message, const thdiag_info& info, [[maybe_unused]] const std::source_location loc)
 {
+  try {
+    get_thdiag().add(thdiag_severity::error, message, info);
+  } catch (...) {
+    std::fprintf(stderr, "unable to record error for diagnostics file\n");
+  }
 #ifdef THDEBUG
   thprint2err(std::format("{}{} ({}:{}): error -- ", (thtext_inline ? "\n" : ""), thexecute_cmd, thexecute_cmd, loc.file_name(), loc.line()));
 #else
   thprint2err(std::format("{}{}: error -- ", (thtext_inline ? "\n" : ""), thexecute_cmd));
 #endif
-  thprint2err(message);
+  thprint2err(text);
   thprint2err("\n");
+  get_thdiag().write(true);
   thpause_exit();
   therion_exit_state = 0;
   thexit(EXIT_FAILURE);
 }
 
-void thwarning(std::string_view message, [[maybe_unused]] const std::source_location loc)
+}
+
+void therror(std::string_view message, const std::source_location loc)
 {
+  therror_impl(message, message, {}, loc);
+}
+
+void therror(const std::exception& e, const std::source_location loc)
+{
+  if (const auto* te = dynamic_cast<const thexception*>(&e))
+    therror_impl(te->what(), te->get_message(), te->get_info(), loc);
+  therror_impl(e.what(), e.what(), {}, loc);
+}
+
+void therror(const thdiag_info& info, std::string_view message, const std::source_location loc)
+{
+  therror_impl(info.text_prefix() + std::string(message), message, info, loc);
+}
+
+void thwarning(std::string_view message, const std::source_location loc)
+{
+  thwarning({}, message, loc);
+}
+
+void thwarning(const thdiag_info& info, std::string_view message, [[maybe_unused]] const std::source_location loc)
+{
+  get_thdiag().add(thdiag_severity::warning, message, info);
 #ifdef THDEBUG
   thprint2err(std::format("{}{} ({}:{}): warning -- ", (thtext_inline ? "\n" : ""), thexecute_cmd, loc.file_name(), loc.line()));
 #else
   thprint2err(std::format("{}{}: warning -- ", (thtext_inline ? "\n" : ""), thexecute_cmd));
 #endif
+  thprint2err(info.text_prefix());
   thprint2err(message);
   thprint2err("\n");
   therion_exit_state = 1;
@@ -203,6 +240,7 @@ void thpause_exit() {
 void thexit(int exit_code)
 {
   if (exit_code == EXIT_FAILURE) thcfg.xth_save();
+  get_thdiag().write(exit_code != EXIT_SUCCESS);
   exit(exit_code);
 }
 

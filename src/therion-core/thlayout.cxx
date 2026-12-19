@@ -1767,7 +1767,7 @@ static bool is_copy_src(thlayoutln const &ll) {
 void thlayout::process_copy() {
   // ak je locknuty -> tak warning a koniec
   if (this->lock) {
-    thwarning(std::format("{} -- recursive layout copying", this->throw_source()));
+    thwarning(this->source, "recursive layout copying");
     return;
   }
   this->lock = true;
@@ -1780,7 +1780,7 @@ void thlayout::process_copy() {
     // najdeme si layout podla mena
     thlayout * srcl = this->db->get_layout(csp->line);
     if (srcl == NULL) {
-      thwarning(std::format("{} -- source layout not found -- {}", this->throw_source(), csp->line));
+      thwarning(this->source, std::format("source layout not found -- {}", csp->line));
     } else {
       // ak ma este nevyriesene zavislosti
       srcl->process_copy();

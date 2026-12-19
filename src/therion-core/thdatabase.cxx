@@ -567,8 +567,7 @@ void thdatabase::end_insert()
   if (this->csurveyptr->id != this->fsurveyptr->id) {
     thdb_revision_set_type::iterator ii = 
         this->revision_set.find(threvision(this->csurveyptr->id, 0));
-    therror(std::format("{} [{}] -- incomplete survey - endsurvey pair -- {}",
-      ii->srcf.name, ii->srcf.line, this->csurveyptr->full_name));
+    therror(ii->srcf, std::format("incomplete survey - endsurvey pair -- {}", this->csurveyptr->full_name));
   }
 }
 

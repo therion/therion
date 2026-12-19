@@ -813,7 +813,8 @@ The full syntax is
 |therion [-q] [-L] [-l <log-file>]
         [-s <source-file>] [-p <search-path>]
         [-b/--bezier]
-        [-d] [-x] [--use-extern-libs] [<cfg-file>]|
+        [-d] [-x] [--use-extern-libs]
+        [--diagnostics <file>] [<cfg-file>]|
 
 or
 
@@ -844,6 +845,32 @@ or
   Turn on debugging mode. The current implementation creates a
   temporary directory named |thTMPDIR| (in your system temporary
   directory) and does not delete any temporary files.
+
+* \NEW{6.4.2}|--diagnostics <file>| =
+        Write all warnings and errors of the run into the given file as
+        a JSON document, for programs that run Therion (editors, scripts,
+        continuous integration). The messages are the same as in the log;
+        where Therion knows them, the input file and line, and the stations
+        the message refers to (name and full survey name), are written as
+        separate fields. The |status| field is |ok|, |warning| or |error|.
+        An existing file of that name is deleted when Therion starts and
+        the new one is written when it ends, so a missing file means that
+        Therion did not end normally. Example:
+
+|{
+  "format": "therion-diagnostics",
+  "format_version": 1,
+  "therion": "6.4.2",
+  "status": "error",
+  "diagnostics": [
+    {"severity": "warning", "file": "cave.th", "line": 12,
+     "message": "forwards and backwards length readings do not match"},
+    {"severity": "error", "file": "cave.th", "line": 17,
+     "message": "station doesn't exist -- 7@upper",
+     "objects": [{"type": "station", "name": "7",
+                  "survey": "upper.cave", "reference": "7@upper"}]}
+  ]
+}|
 
 %* |-g| =
 %  Using this option you can generate a new configuration file.

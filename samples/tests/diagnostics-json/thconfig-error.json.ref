@@ -1,0 +1,11 @@
+{
+  "format": "therion-diagnostics",
+  "format_version": 1,
+  "therion": "VERSION",
+  "status": "error",
+  "diagnostics": [
+    {"severity": "warning", "file": "data.th", "line": 15, "message": "forwards and backwards length readings do not match"},
+    {"severity": "warning", "file": "data.th", "line": 17, "message": "equate used to define new station (4@upper)", "objects": [{"type": "station", "name": "4", "survey": "upper.test", "reference": "4@upper"}]},
+    {"severity": "error", "file": "error.th", "line": 12, "message": "station doesn't exist -- 7", "objects": [{"type": "station", "name": "7", "survey": "error", "reference": "7"}]}
+  ]
+}
