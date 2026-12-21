@@ -148,3 +148,16 @@ TEST_CASE("thdecode_arg")
     CHECK(thdecode_arg("line\tbreak\n") == "\"line\tbreak\n\"");
     CHECK(thdecode_arg("control\x01byte") == "\"control\x01byte\"");
 }
+
+TEST_CASE("thdecode_c")
+{
+    CHECK(thdecode_c("") == "");
+    CHECK(thdecode_c("plain text") == "plain text");
+    CHECK(thdecode_c(R"(say "hello" with \)") == R"(say \"hello\" with \\)");
+
+    const std::string del(1, static_cast<char>(127));
+    CHECK(thdecode_c(del) == del);
+
+    const std::string bytes("\x01\x1F\x80\xFF", 4);
+    CHECK(thdecode_c(bytes) == R"(""\x01""""\x1F""""\x80""""\xFF"")");
+}
