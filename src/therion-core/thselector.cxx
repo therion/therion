@@ -482,8 +482,7 @@ void thselector::select_db(class thdatabase * db)
         nsrv = nms[1];
         break;
       default:
-        thwarning(std::format("{} [{}] -- invalid object specification", 
-          ii->src_name, ii->src_ln));
+        thwarning(thobjectsrc(ii->src_name, ii->src_ln), "invalid object specification");
         to_cont = false;
     }
     
@@ -504,8 +503,7 @@ void thselector::select_db(class thdatabase * db)
         objptr = NULL;
       }
       if (objptr == NULL) {
-        thwarning(std::format("{} [{}] -- object not found -- \"{}\"", 
-          ii->src_name, ii->src_ln, nobj));
+        thwarning(thobjectsrc(ii->src_name, ii->src_ln), std::format("object not found -- \"{}\"", nobj));
         to_cont = false;
       }
     }

@@ -286,7 +286,7 @@ void thdb1d::scan_data()
                   else
                 	  bearing_sd = lei->bearing_sd;
                   if (abs(bearing_diff) > 3.0 * bearing_sd)
-                  	thwarning(std::format("{} [{}] -- forwards and backwards bearing readings do not match -- {:.2f} > {:.2f}", lei->srcf.name, lei->srcf.line, bearing_diff, 2.0 * bearing_sd));
+                  	thwarning(lei->srcf, std::format("forwards and backwards bearing readings do not match -- {:.2f} > {:.2f}", bearing_diff, 2.0 * bearing_sd));
 									// calculate average of two angles
                   //lei->bearing += lei->backbearing;
                   //lei->bearing = lei->bearing / 2.0;
@@ -317,7 +317,7 @@ void thdb1d::scan_data()
                     else
                   	  gradient_sd = lei->gradient_sd;
                     if (abs(lei->backgradient - lei->gradient) > (3.0 * gradient_sd))
-                    	thwarning(std::format("{} [{}] -- forwards and backwards gradient readings do not match", lei->srcf.name, lei->srcf.line));
+                    	thwarning(lei->srcf, "forwards and backwards gradient readings do not match");
                     lei->gradient += lei->backgradient;
                     lei->gradient = lei->gradient / 2.0;
                   }
@@ -343,7 +343,7 @@ void thdb1d::scan_data()
                   else
                 	  length_sd = lei->length_sd;
 				  if (abs(lei->backlength - lei->length) > (3.0 * length_sd))
-					thwarning(std::format("{} [{}] -- forwards and backwards length readings do not match", lei->srcf.name, lei->srcf.line));
+					thwarning(lei->srcf, "forwards and backwards length readings do not match");
                   lei->length += lei->backlength;
                   lei->length /= 2.0;
                 }
@@ -483,7 +483,7 @@ void thdb1d::scan_data()
         }
       }
       catch (const std::exception& e) {
-        throw thexception(std::format("{} [{}]", lei->srcf.name, lei->srcf.line), e);
+        throw thexception(lei->srcf, e);
       }
           
       // scan data fixes
@@ -516,7 +516,7 @@ void thdb1d::scan_data()
         }
       }
       catch (const std::exception& e) {
-        throw thexception(std::format("{} [{}]", fii->srcf.name, fii->srcf.line), e);
+        throw thexception(fii->srcf, e);
       }
     }
   
@@ -535,12 +535,12 @@ void thdb1d::scan_data()
           prevlsid = this->lsid;
           eqi->station.id = this->insert_station(eqi->station, eqi->psurvey, dp, 1);
           if ((prevlsid < eqi->station.id) && (eqi->station.survey != NULL) && (eqi->srcf.line > 0))
-            thwarning(std::format("{} [{}] -- equate used to define new station ({}@{})", eqi->srcf.name, eqi->srcf.line, eqi->station.name, eqi->station.survey));
+            thwarning({eqi->srcf, {thdiag_station(eqi->station, eqi->psurvey)}}, std::format("equate used to define new station ({}@{})", eqi->station.name, eqi->station.survey));
           eqi++;
         }
       }
       catch (const std::exception& e) {
-        throw thexception(std::format("{} [{}]", eqi->srcf.name, eqi->srcf.line), e);
+        throw thexception(eqi->srcf, e);
       }
 		}
     obi++;
@@ -557,9 +557,9 @@ void thdb1d::scan_data()
         srv->entrance.id = this->get_station_id(srv->entrance, srv);
         if (srv->entrance.id == 0) {
           if (srv->entrance.survey == NULL)
-            throw thexception(std::format("station doesn't exist -- {}", srv->entrance.name));
+            throw thexception(std::format("station doesn't exist -- {}", srv->entrance.name), {thdiag_station(srv->entrance, srv)});
           else
-            throw thexception(std::format("station doesn't exist -- {}@{}", srv->entrance.name, srv->entrance.survey));
+            throw thexception(std::format("station doesn't exist -- {}@{}", srv->entrance.name, srv->entrance.survey), {thdiag_station(srv->entrance, srv)});
         }
         // set entrance flag & comment to given station
         this->station_vec[srv->entrance.id-1].flags |= TT_STATIONFLAG_ENTRANCE;            
@@ -582,9 +582,9 @@ void thdb1d::scan_data()
           ssi->station.id = this->get_station_id(ssi->station, ssi->psurvey);
           if (ssi->station.id == 0) {
             if (ssi->station.survey == NULL)
-              throw thexception(std::format("station doesn't exist -- {}", ssi->station.name));
+              throw thexception(std::format("station doesn't exist -- {}", ssi->station.name), {thdiag_station(ssi->station, ssi->psurvey)});
             else
-              throw thexception(std::format("station doesn't exist -- {}@{}", ssi->station.name, ssi->station.survey));
+              throw thexception(std::format("station doesn't exist -- {}@{}", ssi->station.name, ssi->station.survey), {thdiag_station(ssi->station, ssi->psurvey)});
           }
           // set station flags and comment
           else {
@@ -603,7 +603,7 @@ void thdb1d::scan_data()
         }
       }
       catch (const std::exception& e) {
-        throw thexception(std::format("{} [{}]", ssi->srcf.name, ssi->srcf.line), e);
+        throw thexception(ssi->srcf, e);
       }
 
       // scan data marks
@@ -613,9 +613,9 @@ void thdb1d::scan_data()
           mii->station.id = this->get_station_id(mii->station, mii->psurvey);
           if (mii->station.id == 0) {
             if (mii->station.survey == NULL)
-              throw thexception(std::format("station doesn't exist -- {}", mii->station.name));
+              throw thexception(std::format("station doesn't exist -- {}", mii->station.name), {thdiag_station(mii->station, mii->psurvey)});
             else
-              throw thexception(std::format("station doesn't exist -- {}@{}", mii->station.name, mii->station.survey));
+              throw thexception(std::format("station doesn't exist -- {}@{}", mii->station.name, mii->station.survey), {thdiag_station(mii->station, mii->psurvey)});
           }
           // set station flags and comment
           else {
@@ -628,7 +628,7 @@ void thdb1d::scan_data()
         }
       }
       catch (const std::exception& e) {
-        throw thexception(std::format("{} [{}]", mii->srcf.name, mii->srcf.line), e);
+        throw thexception(mii->srcf, e);
       }
         
       // scan extends
@@ -639,32 +639,32 @@ void thdb1d::scan_data()
             xi->before.id = this->get_station_id(xi->before, xi->psurvey);
             if (xi->before.id == 0) {
               if (xi->before.survey == NULL)
-                throw thexception(std::format("station doesn't exist -- {}", xi->before.name));
+                throw thexception(std::format("station doesn't exist -- {}", xi->before.name), {thdiag_station(xi->before, xi->psurvey)});
               else
-                throw thexception(std::format("station doesn't exist -- {}@{}", xi->before.name, xi->before.survey));
+                throw thexception(std::format("station doesn't exist -- {}@{}", xi->before.name, xi->before.survey), {thdiag_station(xi->before, xi->psurvey)});
             }
           }
           if (!xi->to.is_empty()) {
             xi->to.id = this->get_station_id(xi->to, xi->psurvey);
             if (xi->to.id == 0) {
               if (xi->to.survey == NULL)
-                throw thexception(std::format("station doesn't exist -- {}", xi->to.name));
+                throw thexception(std::format("station doesn't exist -- {}", xi->to.name), {thdiag_station(xi->to, xi->psurvey)});
               else
-                throw thexception(std::format("station doesn't exist -- {}@{}", xi->to.name, xi->to.survey));
+                throw thexception(std::format("station doesn't exist -- {}@{}", xi->to.name, xi->to.survey), {thdiag_station(xi->to, xi->psurvey)});
             }
           }
           xi->from.id = this->get_station_id(xi->from, xi->psurvey);
           if (xi->from.id == 0) {
             if (xi->from.survey == NULL)
-              throw thexception(std::format("station doesn't exist -- {}", xi->from.name));
+              throw thexception(std::format("station doesn't exist -- {}", xi->from.name), {thdiag_station(xi->from, xi->psurvey)});
             else
-              throw thexception(std::format("station doesn't exist -- {}@{}", xi->from.name, xi->from.survey));
+              throw thexception(std::format("station doesn't exist -- {}@{}", xi->from.name, xi->from.survey), {thdiag_station(xi->from, xi->psurvey)});
           }
           xi++;
         }
       }
       catch (const std::exception& e) {
-        throw thexception(std::format("{} [{}]", xi->srcf.name, xi->srcf.line), e);
+        throw thexception(xi->srcf, e);
       }
 
       // scan dimensions
@@ -674,15 +674,15 @@ void thdb1d::scan_data()
           di->station.id = this->get_station_id(di->station, di->psurvey);
           if (di->station.id == 0) {
             if (di->station.survey == NULL)
-              throw thexception(std::format("station doesn't exist -- {}", di->station.name));
+              throw thexception(std::format("station doesn't exist -- {}", di->station.name), {thdiag_station(di->station, di->psurvey)});
             else
-              throw thexception(std::format("station doesn't exist -- {}@{}", di->station.name, di->station.survey));
+              throw thexception(std::format("station doesn't exist -- {}@{}", di->station.name, di->station.survey), {thdiag_station(di->station, di->psurvey)});
           }
           di++;
         }
       }
       catch (const std::exception& e) {
-        throw thexception(std::format("{} [{}]", di->srcf.name, di->srcf.line), e);
+        throw thexception(di->srcf, e);
       }
         
       dp->complete_dimensions();
@@ -774,9 +774,9 @@ unsigned long thdb1d::insert_station(class thobjectname on, class thsurvey * ps,
     }
     if (!(this->db->insert_datastation(on, ps))) {
       if (on.survey != NULL)
-        throw thexception(std::format("object already exist -- {}@{}", on.name, on.survey));
+        throw thexception(std::format("object already exist -- {}@{}", on.name, on.survey), {thdiag_station(on, ps)});
       else
-        throw thexception(std::format("object already exist -- {}", on.name));
+        throw thexception(std::format("object already exist -- {}", on.name), {thdiag_station(on, ps)});
     }
   }  
   this->lsid++;
@@ -862,7 +862,9 @@ void thdb1d_equate_nodes(thdb1d * thisdb, thdb1d_tree_node * n1, thdb1d_tree_nod
           thisdb->station_vec[n1->id - 1].name,
           thisdb->station_vec[n1->id - 1].survey->get_full_name(),
           thisdb->station_vec[n2->id - 1].name,
-          thisdb->station_vec[n2->id - 1].survey->get_full_name()));
+          thisdb->station_vec[n2->id - 1].survey->get_full_name()),
+          {thdiag_station(thisdb->station_vec[n1->id - 1].name, thisdb->station_vec[n1->id - 1].survey),
+           thdiag_station(thisdb->station_vec[n2->id - 1].name, thisdb->station_vec[n2->id - 1].survey)});
   }
     
   if (n1->id == n2->id) {
@@ -870,7 +872,9 @@ void thdb1d_equate_nodes(thdb1d * thisdb, thdb1d_tree_node * n1, thdb1d_tree_nod
           thisdb->station_vec[n1->id - 1].name,
           thisdb->station_vec[n1->id - 1].survey->get_full_name(),
           thisdb->station_vec[n2->id - 1].name,
-          thisdb->station_vec[n2->id - 1].survey->get_full_name()));
+          thisdb->station_vec[n2->id - 1].survey->get_full_name()),
+          {thdiag_station(thisdb->station_vec[n1->id - 1].name, thisdb->station_vec[n1->id - 1].survey),
+           thdiag_station(thisdb->station_vec[n2->id - 1].name, thisdb->station_vec[n2->id - 1].survey)});
   }
     
   // vymeni ich ak uid1 nie je fixed
@@ -1071,7 +1075,8 @@ void thdb1d::process_tree()
       if ((!n2->is_fixed) && (any_fixed || (component > 0))) {
         throw thexception(std::format("can not connect {}@{} to centerline network",
           this->station_vec[n3->id - 1].name,
-          this->station_vec[n3->id - 1].survey->get_full_name()));
+          this->station_vec[n3->id - 1].survey->get_full_name()),
+          {thdiag_station(this->station_vec[n3->id - 1].name, this->station_vec[n3->id - 1].survey)});
       }
       
     
@@ -1736,7 +1741,9 @@ void thdb1d::find_loops()
           this->station_vec[clcleg->from_id - 1].name,
           this->station_vec[clcleg->from_id - 1].survey->get_full_name(),
           this->station_vec[clcleg->to_id - 1].name,
-          this->station_vec[clcleg->to_id - 1].survey->get_full_name()));
+          this->station_vec[clcleg->to_id - 1].survey->get_full_name()),
+          {thdiag_station(this->station_vec[clcleg->from_id - 1].name, this->station_vec[clcleg->from_id - 1].survey),
+           thdiag_station(this->station_vec[clcleg->to_id - 1].name, this->station_vec[clcleg->to_id - 1].survey)});
     }
     from_node = &(nodes[clcleg->from_uid - 1]);
     if ((lastlegseries != long(cleg->series_id)) ||
@@ -2567,7 +2574,8 @@ void thdb1d::close_loops()
       if (ps->placed == 0) {
         throw thexception(std::format("can not connect {}@{} to centerline network",
           this->station_vec[i].name,
-          this->station_vec[i].survey->get_full_name()));
+          this->station_vec[i].survey->get_full_name()),
+          {thdiag_station(this->station_vec[i].name, this->station_vec[i].survey)});
       }
     }
   }
@@ -3194,7 +3202,7 @@ void thdb1d::process_xelev()
           }
         }
         catch (const std::exception& e) {
-          throw thexception(std::format("{} [{}]", xi->srcf.name, xi->srcf.line), e);
+          throw thexception(xi->srcf, e);
         }
         break;
     }

@@ -47,6 +47,7 @@ enum {
   THPS_REPRODUCIBLE = 1009,  ///< Produce reproducible output
   THPS_CRC_GENERATE = 1010,  ///< Generate CRC files.
   THPS_CRC_VERIFY = 1011,  ///< Verify CRC files.
+  THPS_DIAGNOSTICS = 1012,  ///< Write diagnostics file.
 };
 
 

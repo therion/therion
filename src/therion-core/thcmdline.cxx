@@ -31,6 +31,7 @@
 #include "thlogfile.h"
 #include "thconfig.h"
 #include "thtmpdir.h"
+#include "thdiag.h"
 
 #include <getopt.h>
 
@@ -82,6 +83,7 @@ void thcmdline::process(int argc, char * argv[])
     {"reproducible-output",no_argument,NULL,THPS_REPRODUCIBLE},
     {"generate-output-crc",no_argument,NULL,THPS_CRC_GENERATE},
     {"verify-output-crc",no_argument,NULL,THPS_CRC_VERIFY},
+    {"diagnostics",required_argument,NULL,THPS_DIAGNOSTICS},
     {"version",no_argument,NULL,'v'},
     {"bezier",no_argument,NULL,'b'},
     {NULL, 0, NULL, 0}
@@ -149,6 +151,10 @@ void thcmdline::process(int argc, char * argv[])
       case THPS_CRC_VERIFY:
         thcfg.reproducible_output = true;
         thcfg.crc_verify = true;
+        break;
+
+      case THPS_DIAGNOSTICS:
+        get_thdiag().set_output_file(optarg);
         break;
 
       //case 'u':

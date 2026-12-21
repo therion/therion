@@ -1,0 +1,6 @@
+encoding utf-8
+
+source data.th
+source error.th
+
+export model -output test.lox
