@@ -141,7 +141,6 @@ class threvision {
 typedef std::set < thsurveyname > thdb_dictionary_type;  ///< Database dictionary.
 typedef std::set < threvision > thdb_revision_set_type;  ///< Object revision set type.
 typedef std::map < thobjectid, class thdataobject * > thdb_object_map_type;  ///< Object map
-typedef std::map < thsurveyname, class thsurvey * > thdb_survey_map_type;   ///< Survey map  
 typedef std::list < std::unique_ptr<thdataobject> > thdb_object_list_type;   ///< Object list
 
 template <typename T>
@@ -188,7 +187,7 @@ class thdatabase {
   thattr attr;  ///< Object attributes.
   thobjectsrc csrc;  ///< Current source position.
   thdb_object_map_type object_map;  ///< Object search hash
-  thdb_survey_map_type survey_map;   ///< Survey search hash
+  object_search_map<class thsurvey> survey_map;   ///< Survey search
   object_search_map<class thgrade> grade_map;   ///< Grade search
   object_search_map<class thlayout> layout_map;   ///< Layout search
   object_search_map<class thlookup> lookup_map;   ///< Lookup search
