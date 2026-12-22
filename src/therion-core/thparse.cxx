@@ -566,39 +566,25 @@ std::string thdecode_c(std::string_view src)
   return result;
 }
 
-
-void thdecode_tcl(std::string * dest, const char * src)
+std::string thdecode_tcl(std::string_view src)
 {
-  size_t srcln = strlen(src), srcx = 0;
-  unsigned char * srcp, * dstp;
-  unsigned num;
-  dest->resize(srcln * 8 + 1);  // check buffer size
-  srcp = (unsigned char*) src;
-  dstp = (unsigned char*) dest->c_str();
-  while (srcx < srcln) {
-    if ((*srcp < 32) || (*srcp > 127) || (*srcp == '[') || (*srcp == '[') || (*srcp == '"')) {
-        *dstp = '\\';
-        dstp++;
-        num = *srcp / 64;
-        *dstp = '0' + num;
-        dstp++;
-	num = *srcp % 64;
-        *dstp = '0' + (num/8);
-        dstp++;
-        *dstp = '0' + (num % 8);
+  std::string result;
+  result.reserve(src.size());
+
+  for (const char c : src)
+  {
+    const auto byte = static_cast<unsigned char>(c);
+    if (byte < 32 || byte > 127 || byte == '[' || byte == '"') {
+      result += std::format(R"(\{:03o})", byte);
     } else {
-      if ((*srcp == '\\') || (*srcp == '"')) {
-        *dstp = '\\';
-        dstp++;
+      if (byte == '\\') {
+        result += '\\';
       }
-      *dstp = *srcp;  
+      result += c;
     }
-    srcx++;
-    srcp++;
-    dstp++;
   }
-  // end destination string with 0
-  *dstp = 0;
+
+  return result;
 }
 
 std::string thdecode_mp(std::string_view src)
