@@ -3,9 +3,8 @@
 # the scrap is flipped.
 #
 # Every scrap joins line b to one marked point of line a. Which point was joined
-# shows in the AVG_DISTORTION column of the SCRAPS table: rev_X has to give the
-# same value as plain_X. The flip_X values are those of flipped scraps whose
-# line has `-reverse on', as the two reversals cancel out.
+# shows in the AVG_DISTORTION column of the SCRAPS table: rev_X and flip_X have
+# to give the same value as plain_X.
 #
 # Each scrap is drawn at a different place, because line ends of different
 # scraps with equal coordinates would be joined automatically.

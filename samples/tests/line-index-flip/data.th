@@ -1,0 +1,398 @@
+# `join' has to find line points given by position (<line>:0, <line>:1,
+# <line>:end) in the order they are written, also in flipped scraps. There
+# Therion reverses lines internally, except for arrows, gradients and water
+# flows, and `-reverse on' cancels that reversal out.
+#
+# Every scrap joins line b to one point of line a. Which point was joined shows
+# in the AVG_DISTORTION column of the SCRAPS table. The reference was created
+# with the marks p0, p1 and pend in place of the positions 0, 1 and end.
+#
+# Each scrap is drawn at a different place, because line ends of different
+# scraps with equal coordinates would be joined automatically.
+
+survey positions
+
+  centreline
+    data normal from to length compass clino
+    1 2 10 90 0
+  endcentreline
+
+  scrap hori_wall_off_0 -projection plan -scale [0 0 100 0 0 0 10 0 m] -flip horizontal
+    point 0 0 station -name 2
+    point 100 0 station -name 1
+    line wall -id hori_wall_off_0_a -reverse off
+      10 10
+      mark p0
+      30 12
+      mark p1
+      60 10
+      85 16
+      mark pend
+    endline
+    line wall -id hori_wall_off_0_b
+      20 60
+      mark start
+      50 65
+      90 60
+    endline
+    join hori_wall_off_0_a:0 hori_wall_off_0_b:start
+  endscrap
+
+  scrap hori_wall_off_1 -projection plan -scale [0 100 100 100 0 0 10 0 m] -flip horizontal
+    point 0 100 station -name 2
+    point 100 100 station -name 1
+    line wall -id hori_wall_off_1_a -reverse off
+      10 110
+      mark p0
+      30 112
+      mark p1
+      60 110
+      85 116
+      mark pend
+    endline
+    line wall -id hori_wall_off_1_b
+      20 160
+      mark start
+      50 165
+      90 160
+    endline
+    join hori_wall_off_1_a:1 hori_wall_off_1_b:start
+  endscrap
+
+  scrap hori_wall_off_end -projection plan -scale [0 200 100 200 0 0 10 0 m] -flip horizontal
+    point 0 200 station -name 2
+    point 100 200 station -name 1
+    line wall -id hori_wall_off_end_a -reverse off
+      10 210
+      mark p0
+      30 212
+      mark p1
+      60 210
+      85 216
+      mark pend
+    endline
+    line wall -id hori_wall_off_end_b
+      20 260
+      mark start
+      50 265
+      90 260
+    endline
+    join hori_wall_off_end_a:end hori_wall_off_end_b:start
+  endscrap
+
+  scrap hori_wall_on_0 -projection plan -scale [0 300 100 300 0 0 10 0 m] -flip horizontal
+    point 0 300 station -name 2
+    point 100 300 station -name 1
+    line wall -id hori_wall_on_0_a -reverse on
+      10 310
+      mark p0
+      30 312
+      mark p1
+      60 310
+      85 316
+      mark pend
+    endline
+    line wall -id hori_wall_on_0_b
+      20 360
+      mark start
+      50 365
+      90 360
+    endline
+    join hori_wall_on_0_a:0 hori_wall_on_0_b:start
+  endscrap
+
+  scrap hori_wall_on_1 -projection plan -scale [0 400 100 400 0 0 10 0 m] -flip horizontal
+    point 0 400 station -name 2
+    point 100 400 station -name 1
+    line wall -id hori_wall_on_1_a -reverse on
+      10 410
+      mark p0
+      30 412
+      mark p1
+      60 410
+      85 416
+      mark pend
+    endline
+    line wall -id hori_wall_on_1_b
+      20 460
+      mark start
+      50 465
+      90 460
+    endline
+    join hori_wall_on_1_a:1 hori_wall_on_1_b:start
+  endscrap
+
+  scrap hori_wall_on_end -projection plan -scale [0 500 100 500 0 0 10 0 m] -flip horizontal
+    point 0 500 station -name 2
+    point 100 500 station -name 1
+    line wall -id hori_wall_on_end_a -reverse on
+      10 510
+      mark p0
+      30 512
+      mark p1
+      60 510
+      85 516
+      mark pend
+    endline
+    line wall -id hori_wall_on_end_b
+      20 560
+      mark start
+      50 565
+      90 560
+    endline
+    join hori_wall_on_end_a:end hori_wall_on_end_b:start
+  endscrap
+
+  scrap hori_arrow_off_0 -projection plan -scale [0 600 100 600 0 0 10 0 m] -flip horizontal
+    point 0 600 station -name 2
+    point 100 600 station -name 1
+    line arrow -id hori_arrow_off_0_a -reverse off
+      10 610
+      mark p0
+      30 612
+      mark p1
+      60 610
+      85 616
+      mark pend
+    endline
+    line wall -id hori_arrow_off_0_b
+      20 660
+      mark start
+      50 665
+      90 660
+    endline
+    join hori_arrow_off_0_a:0 hori_arrow_off_0_b:start
+  endscrap
+
+  scrap hori_arrow_off_1 -projection plan -scale [0 700 100 700 0 0 10 0 m] -flip horizontal
+    point 0 700 station -name 2
+    point 100 700 station -name 1
+    line arrow -id hori_arrow_off_1_a -reverse off
+      10 710
+      mark p0
+      30 712
+      mark p1
+      60 710
+      85 716
+      mark pend
+    endline
+    line wall -id hori_arrow_off_1_b
+      20 760
+      mark start
+      50 765
+      90 760
+    endline
+    join hori_arrow_off_1_a:1 hori_arrow_off_1_b:start
+  endscrap
+
+  scrap hori_arrow_off_end -projection plan -scale [0 800 100 800 0 0 10 0 m] -flip horizontal
+    point 0 800 station -name 2
+    point 100 800 station -name 1
+    line arrow -id hori_arrow_off_end_a -reverse off
+      10 810
+      mark p0
+      30 812
+      mark p1
+      60 810
+      85 816
+      mark pend
+    endline
+    line wall -id hori_arrow_off_end_b
+      20 860
+      mark start
+      50 865
+      90 860
+    endline
+    join hori_arrow_off_end_a:end hori_arrow_off_end_b:start
+  endscrap
+
+  scrap hori_arrow_on_0 -projection plan -scale [0 900 100 900 0 0 10 0 m] -flip horizontal
+    point 0 900 station -name 2
+    point 100 900 station -name 1
+    line arrow -id hori_arrow_on_0_a -reverse on
+      10 910
+      mark p0
+      30 912
+      mark p1
+      60 910
+      85 916
+      mark pend
+    endline
+    line wall -id hori_arrow_on_0_b
+      20 960
+      mark start
+      50 965
+      90 960
+    endline
+    join hori_arrow_on_0_a:0 hori_arrow_on_0_b:start
+  endscrap
+
+  scrap hori_arrow_on_1 -projection plan -scale [0 1000 100 1000 0 0 10 0 m] -flip horizontal
+    point 0 1000 station -name 2
+    point 100 1000 station -name 1
+    line arrow -id hori_arrow_on_1_a -reverse on
+      10 1010
+      mark p0
+      30 1012
+      mark p1
+      60 1010
+      85 1016
+      mark pend
+    endline
+    line wall -id hori_arrow_on_1_b
+      20 1060
+      mark start
+      50 1065
+      90 1060
+    endline
+    join hori_arrow_on_1_a:1 hori_arrow_on_1_b:start
+  endscrap
+
+  scrap hori_arrow_on_end -projection plan -scale [0 1100 100 1100 0 0 10 0 m] -flip horizontal
+    point 0 1100 station -name 2
+    point 100 1100 station -name 1
+    line arrow -id hori_arrow_on_end_a -reverse on
+      10 1110
+      mark p0
+      30 1112
+      mark p1
+      60 1110
+      85 1116
+      mark pend
+    endline
+    line wall -id hori_arrow_on_end_b
+      20 1160
+      mark start
+      50 1165
+      90 1160
+    endline
+    join hori_arrow_on_end_a:end hori_arrow_on_end_b:start
+  endscrap
+
+  scrap vert_wall_off_0 -projection plan -scale [0 1200 100 1200 0 0 10 0 m] -flip vertical
+    point 0 1200 station -name 1
+    point 100 1200 station -name 2
+    line wall -id vert_wall_off_0_a -reverse off
+      10 1210
+      mark p0
+      30 1212
+      mark p1
+      60 1210
+      85 1216
+      mark pend
+    endline
+    line wall -id vert_wall_off_0_b
+      20 1260
+      mark start
+      50 1265
+      90 1260
+    endline
+    join vert_wall_off_0_a:0 vert_wall_off_0_b:start
+  endscrap
+
+  scrap vert_wall_off_1 -projection plan -scale [0 1300 100 1300 0 0 10 0 m] -flip vertical
+    point 0 1300 station -name 1
+    point 100 1300 station -name 2
+    line wall -id vert_wall_off_1_a -reverse off
+      10 1310
+      mark p0
+      30 1312
+      mark p1
+      60 1310
+      85 1316
+      mark pend
+    endline
+    line wall -id vert_wall_off_1_b
+      20 1360
+      mark start
+      50 1365
+      90 1360
+    endline
+    join vert_wall_off_1_a:1 vert_wall_off_1_b:start
+  endscrap
+
+  scrap vert_wall_off_end -projection plan -scale [0 1400 100 1400 0 0 10 0 m] -flip vertical
+    point 0 1400 station -name 1
+    point 100 1400 station -name 2
+    line wall -id vert_wall_off_end_a -reverse off
+      10 1410
+      mark p0
+      30 1412
+      mark p1
+      60 1410
+      85 1416
+      mark pend
+    endline
+    line wall -id vert_wall_off_end_b
+      20 1460
+      mark start
+      50 1465
+      90 1460
+    endline
+    join vert_wall_off_end_a:end vert_wall_off_end_b:start
+  endscrap
+
+  scrap vert_wall_on_0 -projection plan -scale [0 1500 100 1500 0 0 10 0 m] -flip vertical
+    point 0 1500 station -name 1
+    point 100 1500 station -name 2
+    line wall -id vert_wall_on_0_a -reverse on
+      10 1510
+      mark p0
+      30 1512
+      mark p1
+      60 1510
+      85 1516
+      mark pend
+    endline
+    line wall -id vert_wall_on_0_b
+      20 1560
+      mark start
+      50 1565
+      90 1560
+    endline
+    join vert_wall_on_0_a:0 vert_wall_on_0_b:start
+  endscrap
+
+  scrap vert_wall_on_1 -projection plan -scale [0 1600 100 1600 0 0 10 0 m] -flip vertical
+    point 0 1600 station -name 1
+    point 100 1600 station -name 2
+    line wall -id vert_wall_on_1_a -reverse on
+      10 1610
+      mark p0
+      30 1612
+      mark p1
+      60 1610
+      85 1616
+      mark pend
+    endline
+    line wall -id vert_wall_on_1_b
+      20 1660
+      mark start
+      50 1665
+      90 1660
+    endline
+    join vert_wall_on_1_a:1 vert_wall_on_1_b:start
+  endscrap
+
+  scrap vert_wall_on_end -projection plan -scale [0 1700 100 1700 0 0 10 0 m] -flip vertical
+    point 0 1700 station -name 1
+    point 100 1700 station -name 2
+    line wall -id vert_wall_on_end_a -reverse on
+      10 1710
+      mark p0
+      30 1712
+      mark p1
+      60 1710
+      85 1716
+      mark pend
+    endline
+    line wall -id vert_wall_on_end_b
+      20 1760
+      mark start
+      50 1765
+      90 1760
+    endline
+    join vert_wall_on_end_a:end vert_wall_on_end_b:start
+  endscrap
+
+endsurvey

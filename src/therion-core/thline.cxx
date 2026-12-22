@@ -45,6 +45,7 @@ thline::thline()
   this->outline = TT_LINE_OUTLINE_NONE;
   this->closed = TT_AUTO;
   this->reverse = false;
+  this->points_reversed = false;
   this->is_closed = false;
 
   this->csubtype = TT_LINE_SUBTYPE_UNKNOWN;
@@ -499,15 +500,16 @@ void thline::insert_point_mark(const char * ss)
   this->last_point->mark = this->db->strstore(ss,true);
 }
 
+// Points are searched in the order they were given in the source file.
 thdb2dlp * thline::get_marked_station(const char * mark)
 {
   if (strcmp(mark,"end") == 0) {
-    if (this->reverse)
+    if (this->points_reversed)
       return this->first_point;
     else
       return this->last_point;
   }
-  thdb2dlp * cpt = (this->reverse ? this->last_point : this->first_point);
+  thdb2dlp * cpt = (this->points_reversed ? this->last_point : this->first_point);
   if (th_is_index(mark)) {
     int index = -1, cidx;
     sscanf(mark,"%d",&index);
@@ -516,15 +518,15 @@ thdb2dlp * thline::get_marked_station(const char * mark)
       if (cidx == index)
         return cpt;
       cidx++;
-      cpt = (this->reverse ? cpt->prevlp : cpt->nextlp);
+      cpt = (this->points_reversed ? cpt->prevlp : cpt->nextlp);
     }
   }
-  cpt = (this->reverse ? this->last_point : this->first_point);
+  cpt = (this->points_reversed ? this->last_point : this->first_point);
   while (cpt != NULL) {
     if (cpt->mark != NULL)
       if (strcmp(mark,cpt->mark) == 0)
         return cpt;
-    cpt = (this->reverse ? cpt->prevlp : cpt->nextlp);
+    cpt = (this->points_reversed ? cpt->prevlp : cpt->nextlp);
   }
   return NULL;
 }
@@ -566,6 +568,8 @@ void thline::preprocess()
   }
 
   if (tmpreverse && (this->first_point->nextlp != NULL)) {
+
+    this->points_reversed = true;
 
     // najprv prehodi podtypy
     c_item = this->first_point;

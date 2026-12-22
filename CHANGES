@@ -6,6 +6,8 @@ therion:
  * bugs fixed:
    - line point marks were assigned to wrong points in reversed lines and in
      flipped scraps, so `join' connected wrong points
+   - line points given by position (<line>:0, <line>:end) were counted from
+     the wrong end in flipped scraps
 
 --------------------------------------------------------------------------------
 
