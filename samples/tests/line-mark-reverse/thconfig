@@ -1,0 +1,7 @@
+encoding utf-8
+
+source data.th
+
+# scraps are only processed (and distortions computed) when a map is exported
+export map -projection plan -fmt xvi -o map.xvi
+export database -o database.sql

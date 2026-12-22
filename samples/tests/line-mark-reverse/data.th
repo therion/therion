@@ -1,0 +1,191 @@
+# A line point mark must stay on the point it is written after, also when
+# Therion reverses the line internally: because of `-reverse on', or because
+# the scrap is flipped.
+#
+# Every scrap joins line b to one marked point of line a. Which point was joined
+# shows in the AVG_DISTORTION column of the SCRAPS table: rev_X has to give the
+# same value as plain_X. The flip_X values are those of flipped scraps whose
+# line has `-reverse on', as the two reversals cancel out.
+#
+# Each scrap is drawn at a different place, because line ends of different
+# scraps with equal coordinates would be joined automatically.
+
+survey marks
+
+  centreline
+    data normal from to length compass clino
+    1 2 10 90 0
+  endcentreline
+
+  scrap plain_first -projection plan -scale [0 0 100 0 0 0 10 0 m] -flip none
+    point 0 0 station -name 1
+    point 100 0 station -name 2
+    line wall -id plain_first_a -reverse off
+      20 10
+      mark first
+      50 10
+      mark middle
+      80 14
+      mark last
+    endline
+    line wall -id plain_first_b
+      20 60
+      50 65
+      90 60
+    endline
+    join plain_first_a:first plain_first_b:0
+  endscrap
+
+  scrap plain_middle -projection plan -scale [0 100 100 100 0 0 10 0 m] -flip none
+    point 0 100 station -name 1
+    point 100 100 station -name 2
+    line wall -id plain_middle_a -reverse off
+      20 110
+      mark first
+      50 110
+      mark middle
+      80 114
+      mark last
+    endline
+    line wall -id plain_middle_b
+      20 160
+      50 165
+      90 160
+    endline
+    join plain_middle_a:middle plain_middle_b:0
+  endscrap
+
+  scrap plain_last -projection plan -scale [0 200 100 200 0 0 10 0 m] -flip none
+    point 0 200 station -name 1
+    point 100 200 station -name 2
+    line wall -id plain_last_a -reverse off
+      20 210
+      mark first
+      50 210
+      mark middle
+      80 214
+      mark last
+    endline
+    line wall -id plain_last_b
+      20 260
+      50 265
+      90 260
+    endline
+    join plain_last_a:last plain_last_b:0
+  endscrap
+
+  scrap rev_first -projection plan -scale [0 300 100 300 0 0 10 0 m] -flip none
+    point 0 300 station -name 1
+    point 100 300 station -name 2
+    line wall -id rev_first_a -reverse on
+      20 310
+      mark first
+      50 310
+      mark middle
+      80 314
+      mark last
+    endline
+    line wall -id rev_first_b
+      20 360
+      50 365
+      90 360
+    endline
+    join rev_first_a:first rev_first_b:0
+  endscrap
+
+  scrap rev_middle -projection plan -scale [0 400 100 400 0 0 10 0 m] -flip none
+    point 0 400 station -name 1
+    point 100 400 station -name 2
+    line wall -id rev_middle_a -reverse on
+      20 410
+      mark first
+      50 410
+      mark middle
+      80 414
+      mark last
+    endline
+    line wall -id rev_middle_b
+      20 460
+      50 465
+      90 460
+    endline
+    join rev_middle_a:middle rev_middle_b:0
+  endscrap
+
+  scrap rev_last -projection plan -scale [0 500 100 500 0 0 10 0 m] -flip none
+    point 0 500 station -name 1
+    point 100 500 station -name 2
+    line wall -id rev_last_a -reverse on
+      20 510
+      mark first
+      50 510
+      mark middle
+      80 514
+      mark last
+    endline
+    line wall -id rev_last_b
+      20 560
+      50 565
+      90 560
+    endline
+    join rev_last_a:last rev_last_b:0
+  endscrap
+
+  scrap flip_first -projection plan -scale [0 600 100 600 0 0 10 0 m] -flip horizontal
+    point 0 600 station -name 1
+    point 100 600 station -name 2
+    line wall -id flip_first_a -reverse off
+      20 610
+      mark first
+      50 610
+      mark middle
+      80 614
+      mark last
+    endline
+    line wall -id flip_first_b
+      20 660
+      50 665
+      90 660
+    endline
+    join flip_first_a:first flip_first_b:0
+  endscrap
+
+  scrap flip_middle -projection plan -scale [0 700 100 700 0 0 10 0 m] -flip horizontal
+    point 0 700 station -name 1
+    point 100 700 station -name 2
+    line wall -id flip_middle_a -reverse off
+      20 710
+      mark first
+      50 710
+      mark middle
+      80 714
+      mark last
+    endline
+    line wall -id flip_middle_b
+      20 760
+      50 765
+      90 760
+    endline
+    join flip_middle_a:middle flip_middle_b:0
+  endscrap
+
+  scrap flip_last -projection plan -scale [0 800 100 800 0 0 10 0 m] -flip horizontal
+    point 0 800 station -name 1
+    point 100 800 station -name 2
+    line wall -id flip_last_a -reverse off
+      20 810
+      mark first
+      50 810
+      mark middle
+      80 814
+      mark last
+    endline
+    line wall -id flip_last_b
+      20 860
+      50 865
+      90 860
+    endline
+    join flip_last_a:last flip_last_b:0
+  endscrap
+
+endsurvey
