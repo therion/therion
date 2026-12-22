@@ -693,8 +693,7 @@ void thconfig::load_dbcommand(thmbuffer * valmb) {
       dynamic_cast<thlayout*>(objptr.get())->m_pconfig = this;
     }
 
-    thencode(&this->bf1, this->cfg_file.get_line(), this->cfg_file.get_cif_encoding());  
-    this->cfg_dblines.append(this->bf1.c_str());  
+    this->cfg_dblines.append(thencode(this->cfg_file.get_line(), this->cfg_file.get_cif_encoding()).c_str());
 
     // analyze the commands options
 
@@ -747,8 +746,7 @@ void thconfig::load_dbcommand(thmbuffer * valmb) {
           throw thexception(std::format("{} [{}] -- {} is missing",this->cfg_file.get_cif_name(),
             this->cfg_file.get_cif_line_number(),endlnopt));
                       
-        thencode(&this->bf1, ln, this->cfg_file.get_cif_encoding());  
-        this->cfg_dblines.append(this->bf1.c_str());  
+        this->cfg_dblines.append(thencode(ln, this->cfg_file.get_cif_encoding()).c_str());
 
         thsplit_word(&this->bf1, &this->bf2, ln);
              

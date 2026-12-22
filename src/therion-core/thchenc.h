@@ -41,10 +41,6 @@
  */
 std::string thencode(std::string_view src, int srcenc);
  
-// TODO [[deprecated("Use thencode(std::string_view src, int srcenc) instead")]]
-void thencode(std::string * dest, const char * src, int srcenc);
-
-
 /**
  * Decode give string from internal UTF-8 encoding to some external.
  *

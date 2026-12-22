@@ -34,11 +34,6 @@
 
 #include <format>
 
-void thencode(std::string * dest, const char * src, int srcenc)
-{
-  *dest = thencode(src, srcenc);
-}
-
 std::string thencode(std::string_view src, int srcenc)
 {
   // check if source is not UTF-8
