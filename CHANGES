@@ -3,6 +3,9 @@ Therion 6.4.2 (in progress):
 therion:
  * new `shotattr' command setting user defined attributes on survey shots,
    exported to the SHOT_ATTRIBUTE database table and to the shots3D shapefile
+ * bugs fixed:
+   - line point marks were assigned to wrong points in reversed lines and in
+     flipped scraps, so `join' connected wrong points
 
 --------------------------------------------------------------------------------
 

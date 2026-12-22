@@ -551,6 +551,7 @@ void thline::preprocess()
   thdb2dpt * t_point;
   int t_tags, t_subtype, t_smooth, t_smooth_orig;
   double t_rsize, t_lsize, t_orient;
+  const char * t_mark;
 
   bool tmpreverse = this->reverse;
   if (this->fscrapptr->flip != TT_SCRAP_FLIP_NONE) {
@@ -591,6 +592,7 @@ void thline::preprocess()
     this->last_point = t_item;
 
     t_point = this->first_point->point;
+    t_mark = this->first_point->mark;
     t_tags = this->first_point->tags;
     t_rsize = this->first_point->rsize;
     t_lsize = this->first_point->lsize;
@@ -602,6 +604,7 @@ void thline::preprocess()
     while (c_item != NULL) {
       if (c_item->nextlp != NULL) {
         c_item->point = c_item->nextlp->point;
+        c_item->mark = c_item->nextlp->mark;
         c_item->tags = c_item->nextlp->tags;
         c_item->lsize = c_item->nextlp->lsize;
         c_item->rsize = c_item->nextlp->rsize;
@@ -611,6 +614,7 @@ void thline::preprocess()
         c_item->subtype = c_item->nextlp->subtype;
       } else {
         c_item->point = t_point;
+        c_item->mark = t_mark;
         c_item->tags = t_tags;
         c_item->lsize = t_lsize;
         c_item->rsize = t_rsize;
