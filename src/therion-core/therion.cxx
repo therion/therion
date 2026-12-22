@@ -116,7 +116,6 @@ void thprint_xtherion() {
   bool already_exported;
   int i, j, l;
   const char * lngstr, *trnstr, * tsrc;
-  std::string tdst;
   std::string tss;
   thprint("set xth(point_types) {\n");
   for(i = 0; thtt_point_types[i].tok != TT_POINT_TYPE_UNKNOWN; i++) {
@@ -168,13 +167,12 @@ void thprint_xtherion() {
     while (strlen(lngstr) > 0) {
       trnstr = thT(tsrc, l);
       if (strcmp(trnstr, tsrc) != 0) {
-        thdecode_tcl(&tdst, trnstr);
         tss += "::msgcat::mcset ";
         tss += lngstr;
         tss += " \"";
         tss += tsrc;
         tss += "\" [encoding convertfrom utf-8 \"";
-        tss += tdst.c_str();
+        tss += thdecode_tcl(trnstr);
         tss += "\"]\n";
       }
       l++;

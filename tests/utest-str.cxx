@@ -161,3 +161,16 @@ TEST_CASE("thdecode_c")
     const std::string bytes("\x01\x1F\x80\xFF", 4);
     CHECK(thdecode_c(bytes) == R"(""\x01""""\x1F""""\x80""""\xFF"")");
 }
+
+TEST_CASE("thdecode_tcl")
+{
+    CHECK(thdecode_tcl("") == "");
+    CHECK(thdecode_tcl("plain text") == "plain text");
+    CHECK(thdecode_tcl(R"(say "hello" [world] with \)") == R"(say \042hello\042 \133world] with \\)");
+
+    const std::string bytes("\x01\x1F\x80\xFF", 4);
+    CHECK(thdecode_tcl(bytes) == R"(\001\037\200\377)");
+
+    const std::string del(1, static_cast<char>(127));
+    CHECK(thdecode_tcl(del) == del);
+}
