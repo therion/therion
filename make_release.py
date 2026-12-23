@@ -2,7 +2,7 @@
 
 import re, datetime, sys, subprocess, requests, json
 
-repo = re.search(r'\:(\w+/\w+)\.', subprocess.check_output('git config --get remote.origin.url', shell=True).decode('ascii')).group(1)
+repo = re.search(r'github\.com[:/]([^/]+/[^/.]+)', subprocess.check_output('git config --get remote.origin.url', shell=True).decode('ascii')).group(1)
 
 banner = f'''
 
@@ -43,7 +43,6 @@ if input(banner) == 'yes':
   isfirst = True
   msg = ''
   ver = ''
-  gh_url = ''
   with open('CHANGES') as f:
     for l in f:
       if isfirst:
@@ -60,7 +59,7 @@ if input(banner) == 'yes':
         if l.startswith('-'*70):
           break
         else:
-          msg += l.replace('"',r'\"').replace('$',r'\$')
+          msg += l
   # check the branch
   if subprocess.check_output('git rev-parse --abbrev-ref HEAD', shell=True) != b'master\n':
     err('you are not on master branch')
@@ -84,7 +83,7 @@ if input(banner) == 'yes':
   res = requests.post('https://uploads.github.com/repos/%s/releases/%s/assets?name=%s' % (repo, res['id'], 'therion-%s.tar.gz.asc' % ver),
                 headers=headers, data=signature).json()
   if 'id' not in res:
-    err('unexpected response while uploading the signature:\n\n%s\n' % res.text)
+    err('unexpected response while uploading the signature:\n\n%s\n' % res)
   # update CHANGES to assure that subsequent commits would not be mistaken for a release by set_version.py 
   m = re.match(r'(.+\.)(\d+)$', ver)
   assert m
