@@ -305,8 +305,7 @@ void thexpmap::dump_body(FILE * xf)
   thexport::dump_body(xf);
   if (this->format != TT_EXPMAP_FMT_UNKNOWN)
     fprintf(xf," -format %s", thmatch_string(this->format, thtt_expmap_fmt));
-  thdecode(&(this->cfgptr->bf1), this->cfgptr->cfg_fenc, this->layoutopts.c_str());
-  fprintf(xf,"%s",this->cfgptr->bf1.c_str());
+  fprintf(xf,"%s",thdecode(this->cfgptr->cfg_fenc, this->layoutopts).c_str());
 }
 
 
@@ -2160,14 +2159,12 @@ if (ENC_NEW.NFSS==0) {
       if (anyprev)
             fprintf(plf,"\",\n");      
       
-      std::string texb;
-      texb.resize(128);
-      thdecode(& texb,TT_ISO8859_2,(strlen(cmap->map->title) > 0 ? cmap->map->title : cmap->map->name));      
+      std::string texb = thdecode(TT_ISO8859_2,(strlen(cmap->map->title) > 0 ? cmap->map->title : cmap->map->name));
       fprintf(plf,"\t\tN => '%s',\n", thdecode_tex(texb).c_str());
       LAYER_ITER->second.N = (strlen(cmap->map->title) > 0 ? cmap->map->title : cmap->map->name);
       LAYER_ITER->second.Nraw = cmap->map->name;
       if ((chtitle != NULL) && ((cmap->next_item == NULL) || (cmap->next_item->title))) {
-        thdecode(& texb,TT_ISO8859_2,chtitle);      
+        texb = thdecode(TT_ISO8859_2,chtitle);
         fprintf(plf,"\t\tT => '%s',\n", thdecode_tex(texb).c_str());
         LAYER_ITER->second.T = chtitle;
         chtitle = NULL;

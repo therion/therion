@@ -88,12 +88,6 @@ std::string thencode(std::string_view src, int srcenc)
   return dest;
 }
 
- 
-void thdecode(std::string * dest, int destenc, const char * src)
-{
-  *dest = thdecode(destenc, src);
-}
-
 std::string thdecode(int destenc, std::string_view src)
 {
   // check if source is not UTF-8

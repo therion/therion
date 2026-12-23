@@ -54,10 +54,6 @@ void thencode(std::string * dest, const char * src, int srcenc);
  */
 std::string thdecode(int destenc, std::string_view src);
  
-// TODO [[deprecated("Use thdecode(int destenc, std::string_view src) instead")]]
-void thdecode(std::string * dest, int destenc, const char * src);
-
-
 /**
  * Writes supported encodings into output.
  */
