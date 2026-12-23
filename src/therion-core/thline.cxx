@@ -179,8 +179,7 @@ void thline::set(thcmd_option_desc cod, char ** args, int argenc, unsigned long 
       break;
 
     case TT_LINE_TEXT:
-      thencode(&(this->db->buff_enc), *args, argenc);
-      this->parse_text(this->db->buff_enc.c_str());
+      this->parse_text(thencode(*args, argenc).c_str());
       break;
 
     case TT_LINE_SMOOTH:

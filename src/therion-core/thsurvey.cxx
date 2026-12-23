@@ -165,10 +165,8 @@ void thsurvey::set(thcmd_option_desc cod, char ** args, int argenc, unsigned lon
       break;
       
     case TT_SURVEY_PERSON_RENAME:
-      thencode(&(this->db->buff_enc), args[0], argenc);
-      tmpp1.parse(this->db, this->db->buff_enc.c_str());
-      thencode(&(this->db->buff_enc), args[1], argenc);
-      tmpp2.parse(this->db, this->db->buff_enc.c_str());
+      tmpp1.parse(this->db, thencode(args[0], argenc).c_str());
+      tmpp2.parse(this->db, thencode(args[1], argenc).c_str());
       this->person_renames[tmpp1] = tmpp2;
       break;
 

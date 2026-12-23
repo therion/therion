@@ -459,8 +459,7 @@ void thlayout::set(thcmd_option_desc cod, char ** args, int argenc, unsigned lon
           if (this->ccode == TT_LAYOUT_CODE_UNKNOWN) {
             throw thexception(std::format("unknown option -- {}", *args));
           }
-          thencode(&(this->db->buff_enc), *args, argenc);
-          last_line->line = this->db->strstore(this->db->buff_enc.c_str());
+          last_line->line = this->db->strstore(thencode(*args, argenc).c_str());
           last_line->code = this->ccode;
           last_line->path = this->db->strstore((this->m_pconfig == NULL) ? "" : this->m_pconfig->cfg_file.get_cif_abspath().c_str(), true);
           break;
@@ -468,8 +467,7 @@ void thlayout::set(thcmd_option_desc cod, char ** args, int argenc, unsigned lon
           if (args != NULL) {
             if (!th_is_keyword(*args))
               throw thexception(std::format("invalid keyword -- {}", args[0]));
-            thencode(&(this->db->buff_enc), *args, argenc);
-            last_line->line = this->db->strstore(this->db->buff_enc.c_str());
+            last_line->line = this->db->strstore(thencode(*args, argenc).c_str());
           }
           last_line->code = TT_LAYOUT_CODE_SYMBOL_DEFAULTS;
           break;
@@ -481,20 +479,9 @@ void thlayout::set(thcmd_option_desc cod, char ** args, int argenc, unsigned lon
             throw thexception(std::format("symbol can not be assigned -- {} {}", args[0], args[1]));
           if (!th_is_keyword(args[2]))
             throw thexception(std::format("invalid keyword -- {}", args[2]));
-          thencode(&(this->db->buff_enc), args[2], argenc);
-          last_line->line = this->db->strstore(this->db->buff_enc.c_str());
+          last_line->line = this->db->strstore(thencode(args[2], argenc).c_str());
           last_line->code = TT_LAYOUT_CODE_SYMBOL_ASSIGN;
           break;
-//        case TT_LAYOUT_MAP_ITEM:
-//          this->last_line->smid = thmatch_token(args[0],thtt_layout_mapitem);
-//          if (this->last_line->smid == SYMS_ZZZ)
-//            ththrow("unknown map-item specification -- %s", args[0]);
-//          if (!th_is_keyword(args[1]))
-//            ththrow("invalid keyword -- %s", args[1]);
-//          thencode(&(this->db->buff_enc), args[1], argenc);
-//          this->last_line->line = this->db->strstore(this->db->buff_enc.c_str());
-//          this->last_line->code = TT_LAYOUT_CODE_MAP_ITEM;
-//          break;
         case TT_LAYOUT_SYMBOL_HIDE:
           last_line->smid = thsymbolset_get_id(args[0],args[1]);
           if (last_line->smid == -1)
@@ -1017,8 +1004,7 @@ void thlayout::set(thcmd_option_desc cod, char ** args, int argenc, unsigned lon
     
     case TT_LAYOUT_DOC_TITLE:
       if (strlen(args[0]) > 0) {
-        thencode(&(this->db->buff_enc), args[0], argenc);
-        this->doc_title = this->db->strstore(this->db->buff_enc.c_str());
+        this->doc_title = this->db->strstore(thencode(args[0], argenc).c_str());
       } else
         this->doc_title = "";
       this->def_doc_title = 2;  
@@ -1026,8 +1012,7 @@ void thlayout::set(thcmd_option_desc cod, char ** args, int argenc, unsigned lon
     
     case TT_LAYOUT_DOC_COMMENT:
       if (strlen(args[0]) > 0) {
-        thencode(&(this->db->buff_enc), args[0], argenc);
-        this->doc_comment = this->db->strstore(this->db->buff_enc.c_str());
+        this->doc_comment = this->db->strstore(thencode(args[0], argenc).c_str());
       } else
         this->doc_comment = "";
       this->def_doc_comment = 2;  
@@ -1035,8 +1020,7 @@ void thlayout::set(thcmd_option_desc cod, char ** args, int argenc, unsigned lon
     
     case TT_LAYOUT_DOC_AUTHOR:
       if (strlen(args[0]) > 0) {
-        thencode(&(this->db->buff_enc), args[0], argenc);
-        this->doc_author = this->db->strstore(this->db->buff_enc.c_str());
+        this->doc_author = this->db->strstore(thencode(args[0], argenc).c_str());
       } else
         this->doc_author = "";
       this->def_doc_author = 2;  
@@ -1044,8 +1028,7 @@ void thlayout::set(thcmd_option_desc cod, char ** args, int argenc, unsigned lon
     
     case TT_LAYOUT_DOC_SUBJECT:
       if (strlen(args[0]) > 0) {
-        thencode(&(this->db->buff_enc), args[0], argenc);
-        this->doc_subject = this->db->strstore(this->db->buff_enc.c_str());
+        this->doc_subject = this->db->strstore(thencode(args[0], argenc).c_str());
       } else
         this->doc_subject = "";
       this->def_doc_subject = 2;  
@@ -1053,8 +1036,7 @@ void thlayout::set(thcmd_option_desc cod, char ** args, int argenc, unsigned lon
     
     case TT_LAYOUT_DOC_KEYWORDS:
       if (strlen(args[0]) > 0) {
-        thencode(&(this->db->buff_enc), args[0], argenc);
-        this->doc_keywords = this->db->strstore(this->db->buff_enc.c_str());
+        this->doc_keywords = this->db->strstore(thencode(args[0], argenc).c_str());
       } else
         this->doc_keywords = "";
       this->def_doc_keywords = 2;  
@@ -1063,13 +1045,11 @@ void thlayout::set(thcmd_option_desc cod, char ** args, int argenc, unsigned lon
     case TT_LAYOUT_ORIGIN_LABEL:
 
       if (strlen(args[0]) > 0) {
-        //thencode(&(this->db->buff_enc), args[0], argenc);
         this->olx = this->db->strstore(args[0]);
       } else
         throw thexception(std::format("invalid label -- {}",args[0]));
 
       if (strlen(args[1]) > 0) {
-        //thencode(&(this->db->buff_enc), args[1], argenc);
         this->oly = this->db->strstore(args[1]);
       } else
         throw thexception(std::format("invalid label -- {}",args[1]));

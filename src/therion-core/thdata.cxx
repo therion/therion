@@ -381,8 +381,7 @@ void thdata::set(thcmd_option_desc cod, char ** args, int argenc, unsigned long 
     case TT_DATA_TEAM:
       if ((indataline & THOP_INLINE) == 0)
         throw thexception("not a command line option -- team");
-      thencode(&(this->db->buff_enc), *args, argenc);
-      temp_person.parse(this->db, this->db->buff_enc.data());
+      temp_person.parse(this->db, thencode(*args, argenc).data());
       this->team_set.insert(temp_person);
       // check person roles
       if (cod.nargs > 1) {
@@ -420,8 +419,7 @@ void thdata::set(thcmd_option_desc cod, char ** args, int argenc, unsigned long 
     case TT_DATA_DISCOVERY_TEAM:
       if ((indataline & THOP_INLINE) == 0)
         throw thexception("not a command line option -- explo-team");
-      thencode(&(this->db->buff_enc), *args, argenc);
-      temp_person.parse(this->db, this->db->buff_enc.data());
+      temp_person.parse(this->db, thencode(*args, argenc).data());
       this->discovery_team_set.insert(temp_person);
       break;
 
@@ -2421,8 +2419,7 @@ void thdata::set_data_station(int nargs, char ** args, int argenc)
         break;
       case 1:
         if (strlen(args[1]) > 0) {
-          thencode(&(this->db->buff_enc), args[1], argenc);
-          it->comment = this->db->strstore(this->db->buff_enc.c_str());
+          it->comment = this->db->strstore(thencode(args[1], argenc).c_str());
         }
         break;
       default:
@@ -2458,23 +2455,6 @@ void thdata::set_data_station(int nargs, char ** args, int argenc)
             } else
               it->flags |= TT_STATIONFLAG_CONT;
             break;
-          //case TT_DATASFLAG_CODE:
-          //  if ((it->flags & TT_STATIONFLAG_CONT) == 0)
-          //    ththrow("missing continuation flag before code");
-          //  if (notflag) {
-          //      it->code = NULL;
-          //      break;
-          //  }
-          //  if ((ai + 1) == nargs)
-          //    ththrow("too few flags - missing continuation code");
-          //  ai++;
-          //  if (strlen(args[ai]) == 0) {
-          //    it->code = NULL;
-          //  } else {
-          //    thencode(&(this->db->buff_enc), args[ai], argenc);
-          //    it->code = this->db->strstore(this->db->buff_enc.data());
-          //  }
-          //  break;
           case TT_DATASFLAG_EXPLORED:
             if ((it->flags & TT_STATIONFLAG_CONT) == 0)
               throw thexception("missing continuation flag before explored length");
@@ -2513,8 +2493,7 @@ void thdata::set_data_station(int nargs, char ** args, int argenc)
               throw thexception("too few flags - missing attribute value");
             ai++;            
             if (strlen(args[ai]) > 0) {
-              thencode(&(this->db->buff_enc), args[ai], argenc);
-              it->attr[attrname] = this->db->strstore(this->db->buff_enc.c_str());
+              it->attr[attrname] = this->db->strstore(thencode(args[ai], argenc).c_str());
             } else {
               it->attr.erase(attrname);
             }
@@ -2628,8 +2607,7 @@ void thdata::set_shot_attr(int nargs, char ** args, int argenc)
     throw thexception("too many arguments -- shotattr <name> <value>");
 
   if (strlen(args[ai]) > 0) {
-    thencode(&(this->db->buff_enc), args[ai], argenc);
-    this->d_shot_attr[attrname] = this->db->strstore(this->db->buff_enc.c_str());
+    this->d_shot_attr[attrname] = this->db->strstore(thencode(args[ai], argenc).c_str());
   } else {
     this->d_shot_attr.erase(attrname);
   }

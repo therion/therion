@@ -138,8 +138,7 @@ void thlookup::set(thcmd_option_desc cod, char ** args, int argenc, unsigned lon
     
 	case TT_LOOKUP_TITLE:
       if (strlen(args[0]) > 0) {
-        thencode(&(this->db->buff_enc), args[0], argenc);
-        this->m_title = this->db->strstore(this->db->buff_enc.c_str());
+        this->m_title = this->db->strstore(thencode(args[0], argenc).c_str());
       } else
         this->m_title = "";
       break;

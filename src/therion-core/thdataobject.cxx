@@ -224,8 +224,7 @@ void thdataobject::set(thcmd_option_desc cod, char ** args, int argenc, unsigned
         case TT_LAYOUT_CMD:
           if (cod.nargs > 1)
             throw thexception("multiple option arguments -- title");
-          thencode(&(this->db->buff_enc), *args, argenc);
-          this->title = this->db->strstore(this->db->buff_enc.c_str());
+          this->title = this->db->strstore(thencode(*args, argenc).c_str());
           break;
         default:
           throw thexception("title specification not allowed for this object");
@@ -240,8 +239,7 @@ void thdataobject::set(thcmd_option_desc cod, char ** args, int argenc, unsigned
           if (cod.nargs > 2)
             throw thexception("too many option arguments -- author");
           this->dotmp_date.parse(args[0]);
-          thencode(&(this->db->buff_enc), args[1], argenc);
-          this->dotmp_person.parse(this->db, this->db->buff_enc.c_str());
+          this->dotmp_person.parse(this->db, thencode(args[1], argenc).c_str());
           this->dotmp_author = thdataobject_author(this->dotmp_person,
               this->revision);
           this->author_map[this->dotmp_author].join(this->dotmp_date);
@@ -259,10 +257,9 @@ void thdataobject::set(thcmd_option_desc cod, char ** args, int argenc, unsigned
           if (cod.nargs > 2)
             throw thexception("too many option arguments -- copyright");
           this->dotmp_date.parse(args[0]);
-          thencode(&(this->db->buff_enc), args[1], argenc);
           this->dotmp_copyright = 
             thdataobject_copyright(
-            this->db->strstore(this->db->buff_enc.c_str(), true), 
+            this->db->strstore(thencode(args[1], argenc).c_str(), true),
             this->revision);
           this->copyright_map[this->dotmp_copyright].join(this->dotmp_date);
           break;
@@ -280,8 +277,7 @@ void thdataobject::set(thcmd_option_desc cod, char ** args, int argenc, unsigned
       }
       if (cod.nargs != 2)
         throw thexception("invalid attribute specification -- should be <name> <value>");
-      thencode(&(this->db->buff_enc), args[1], argenc);
-      this->parse_attribute(args[0], this->db->buff_enc.c_str());
+      this->parse_attribute(args[0], thencode(args[1], argenc).c_str());
       break;
         
     default:
