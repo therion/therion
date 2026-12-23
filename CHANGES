@@ -1,9 +1,32 @@
-Therion 6.4.2 (in progress):
+Therion 6.4.2 (2026-12-23):
 
 therion:
  * new `shotattr' command setting user defined attributes on survey shots,
    exported to the SHOT_ATTRIBUTE database table and to the shots3D shapefile
+   [#792]
  * the folder of an export's output file is created if it doesn't exist
+ * thbook updates [#812]
+ * bugs fixed:
+   - fix fixed-point loop closure weighting (reported by B. Mutton)
+   - fix cave list export with local coordinates
+   - colour map-fg altitude: MetaPost fails when all the stations of the map
+     have the same altitude (nan in s_altitudebar) [#818]
+   - Survex .3d export omits leg styles, preventing Aven from distinguishing
+     diving and normal legs [#824]
+   - Create the folder of an export's output file [#826]
+
+infrastructure and compiler:
+ * code improvements: refactored function thdecode_mp() [#798];
+   moved thupdate_double() out of thparse.h [#800]; use std::format [#803];
+   simplify storage of grades, layouts, and lookups [#806];
+   refactored thdecode_tex() [#810]; refactored thdecode_arg() [#814];
+   replaced fmt::print with C++23 std::print [#816];
+   refactor function thdecode_c() [819]; refactor storage of surveys [#820];
+   refactor function thdecode_tcl() [#829]
+ * CMake fix [#809]
+ * GitHub Actions fixes
+ * use macOS 27 on CI [#805]
+ * Proj 9.9.1 included to the proj testing script
 
 --------------------------------------------------------------------------------
 
