@@ -1714,8 +1714,7 @@ void thlayout::export_mpost(FILE * o) {
           last_path = ln->path;
           fprintf(o, "includeprefix := \"%s\";\n", fix_path_slashes(last_path).c_str());
         }
-        thdecode(&(this->db->buff_enc), TT_ISO8859_2, ln->line);
-        fprintf(o, "%s\n", this->db->buff_enc.c_str());
+        fprintf(o, "%s\n", thdecode(TT_ISO8859_2, ln->line).c_str());
       }
   }
 }

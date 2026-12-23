@@ -393,7 +393,6 @@ void thattr::export_dbf(const char * fname, int encoding)
   thattr_obj_list::iterator oi;
   thattr_id2attr_map::iterator ai;
   thattr_field_list::iterator fli;
-  std::string enc;
 
   this->analyze_fields();
   h = DBFCreate(fname);
@@ -441,8 +440,7 @@ void thattr::export_dbf(const char * fname, int encoding)
             DBFWriteDoubleAttribute(h, (int) oi->m_id, cf->m_xdbf_field, ca->m_val_double);
             break;
           case THATTR_STRING:
-            thdecode(&enc, encoding, ca->m_val_string.c_str());
-            DBFWriteStringAttribute(h, (int) oi->m_id, cf->m_xdbf_field, enc.c_str());
+            DBFWriteStringAttribute(h, (int) oi->m_id, cf->m_xdbf_field, thdecode(encoding, ca->m_val_string).c_str());
             //DBFWriteStringAttribute(h, (int) oi->m_id, cf->m_xdbf_field, ca->m_val_string.c_str());
             break;
         }

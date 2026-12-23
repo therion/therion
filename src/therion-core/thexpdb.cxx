@@ -169,12 +169,8 @@ void thexpdb::export_sql_file(class thdatabase * dbp)
 
 
   // survey
-  const auto encodestr = [enc, dbp](const char* str) {
-    if (str)
-      thdecode(&(dbp->buff_enc),enc,str);
-    else
-      dbp->buff_enc = "";
-    return thdecode_sql(dbp->buff_enc);
+  const auto encodestr = [enc](const char* str) {
+    return thdecode_sql(str ? thdecode(enc, str) : "");
   };
 
   const auto check_strlen = [](unsigned int& var, std::string_view str) {

@@ -839,8 +839,7 @@ void thconfig::save()
     char ** srcn = this->cfg_dblines.get_buffer();
     bool some_layout = false;
     for(sid = 0; sid < this->cfg_dblines.get_size(); sid++, srcn++) {
-      thdecode(&(this->bf1), this->cfg_fenc, *srcn);
-      fprintf(cf, "%s\n", this->bf1.c_str());
+      fprintf(cf, "%s\n", thdecode(this->cfg_fenc, *srcn).c_str());
       some_layout = true;
     }
     if (some_layout)
