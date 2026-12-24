@@ -12,7 +12,10 @@
 #include <wx/textctrl.h>
 #include <wx/ffile.h>
 #include <wx/utils.h>
+#include <chrono>
 #include <cstdint>
+#include <cstdio>
+#include <cstdlib>
 #include <math.h>
 
 #include "lxPres.h"
@@ -598,6 +601,10 @@ void lxPresentDlg::UpdateControls() {
 }
 
 void lxPresentDlg::ExportPresentation() {
+  const auto baselineStart = std::chrono::steady_clock::now();
+  const char * baselineExport = std::getenv("LOCH_BASELINE_PRESENTATION_EXPORT");
+  const char * baselineCancel = std::getenv("LOCH_BASELINE_PRESENTATION_CANCEL_AFTER");
+  const long baselineCancelAfter = baselineCancel != nullptr ? std::atol(baselineCancel) : 0;
   long count = this->m_posLBox->GetItemCount();
   long totalFrames = 1;
   long frame = 0;
@@ -618,23 +625,28 @@ void lxPresentDlg::ExportPresentation() {
     this->m_fileDir = this->m_mainFrame->m_fileDir;
   }
 
-  wxFileDialog dialog(
-    this,
-    _("Export presentation"),
-    this->m_fileDir,
-    _T("presentation.mp4"),
-    _("MP4 files (*.mp4)|*.mp4|PNG image sequence (*.png)|*.png"),
-    wxFD_SAVE | wxFD_OVERWRITE_PROMPT);
-  dialog.SetFilterIndex(0);
-  dialog.CentreOnParent();
-  if (dialog.ShowModal() != wxID_OK)
-    return;
+  if (baselineExport != NULL) {
+    targetPath = wxString::FromUTF8(baselineExport);
+    exportMp4 = false;
+  } else {
+    wxFileDialog dialog(
+      this,
+      _("Export presentation"),
+      this->m_fileDir,
+      _T("presentation.mp4"),
+      _("MP4 files (*.mp4)|*.mp4|PNG image sequence (*.png)|*.png"),
+      wxFD_SAVE | wxFD_OVERWRITE_PROMPT);
+    dialog.SetFilterIndex(0);
+    dialog.CentreOnParent();
+    if (dialog.ShowModal() != wxID_OK)
+      return;
 
-  wxFileName outPath(dialog.GetPath());
-  exportMp4 = dialog.GetFilterIndex() == 0;
-  if (outPath.GetExt().empty())
-    outPath.SetExt(exportMp4 ? _T("mp4") : _T("png"));
-  targetPath = outPath.GetFullPath();
+    wxFileName outPath(dialog.GetPath());
+    exportMp4 = dialog.GetFilterIndex() == 0;
+    if (outPath.GetExt().empty())
+      outPath.SetExt(exportMp4 ? _T("mp4") : _T("png"));
+    targetPath = outPath.GetFullPath();
+  }
   folderPath = exportMp4 ? targetPath + _T(".images") : targetPath;
 
   if (wxFileName::FileExists(folderPath)) {
@@ -721,6 +733,8 @@ void lxPresentDlg::ExportPresentation() {
     tmpRD->Render(this, this->m_mainFrame->canvas);
     this->m_mainFrame->canvas->SwapBuffers();
     frame++;
+    if (baselineCancelAfter > 0 && frame >= baselineCancelAfter)
+      return false;
     return progress.Update(frame);
   };
 
@@ -808,6 +822,13 @@ void lxPresentDlg::ExportPresentation() {
   this->m_mainFrame->canvas->ForceRefresh();
   this->m_mainFrame->UpdateM2TB();
   delete tmpRD;
+
+  if (baselineExport != NULL) {
+    const double elapsedMs = std::chrono::duration<double, std::milli>(
+      std::chrono::steady_clock::now() - baselineStart).count();
+    fprintf(stderr, "LOCH_BASELINE presentation_export_ms=%.3f frames=%ld expected=%ld completed=%d output=%s\n",
+            elapsedMs, frame, totalFrames, keepGoing ? 1 : 0, targetPath.mb_str().data());
+  }
 
   if (exportMp4 && keepGoing) {
 #ifdef LXWIN32

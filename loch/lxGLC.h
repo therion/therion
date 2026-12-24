@@ -37,6 +37,10 @@
 #include <wx/timer.h>
 #include <wx/image.h>
 #include <wx/xml/xml.h>
+#ifdef LOCH_VTK_BRIDGE
+#include <memory>
+class lxVTKBridge;
+#endif
 
 enum {
   LXGLCML_NONE,
@@ -66,6 +70,12 @@ class lxGLCanvas: public wxGLCanvas {
     class lxFrame * frame;
 
     wxGLContext ctx;
+#ifdef LOCH_VTK_BRIDGE
+    std::unique_ptr<lxVTKBridge> m_vtkBridge;
+    bool m_vtkContextChecked = false;
+    bool m_vtkContextSuitable = false;
+#endif
+    wxTimer m_baselineTimer;
 
     void UpdateContents();
     
@@ -124,6 +134,8 @@ class lxGLCanvas: public wxGLCanvas {
     void OnMouseWheel(wxMouseEvent& event);
     void OnKeyPress(wxKeyEvent& event);
     void OnIdle(wxIdleEvent& event);
+    void OnBaselineTimer(wxTimerEvent& event);
+	  void StartBaselineRotation();
 		bool CameraAutoRotate();
     bool StartCameraPresentationAnimation();
     void StopCameraPresentationAnimation();

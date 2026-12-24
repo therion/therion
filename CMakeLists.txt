@@ -10,6 +10,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 option(BUILD_THERION "Build therion executable." ON)
 option(BUILD_LOCH "Build loch executable." ON)
+option(LOCH_VTK_BRIDGE "Render a VTK smoke scene in Loch's wxGLCanvas (experimental)." OFF)
 option(BUILD_THBOOK "Build thbook.pdf." ON)
 option(BUILD_XTHERION "Build xtherion." ON)
 

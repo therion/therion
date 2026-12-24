@@ -1,4 +1,7 @@
 set(LOCH_DEFINITIONS LOCH "LX${THPLATFORM}" GL_SILENCE_DEPRECATION TBB_SUPPRESS_DEPRECATED_MESSAGES=1)
+if (LOCH_VTK_BRIDGE)
+    list(APPEND LOCH_DEFINITIONS LOCH_VTK_BRIDGE)
+endif()
 
 # loch resource file
 if (WIN32)
@@ -42,6 +45,47 @@ target_link_libraries(loch PRIVATE
     $<$<BOOL:${WIN32}>:${CMAKE_CURRENT_BINARY_DIR}/loch.res>
     fmt::fmt
 )
+if (LOCH_VTK_BRIDGE)
+    vtk_module_autoinit(TARGETS loch MODULES ${VTK_LIBRARIES})
+endif()
+if (BUILD_TESTING AND LOCH_VTK_BRIDGE)
+    add_executable(loch-vtk-text-atlas-test
+        tests/vtk_text_atlas_test.cxx lxVTKTextAtlas.cxx)
+    target_include_directories(loch-vtk-text-atlas-test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+    target_include_directories(loch-vtk-text-atlas-test SYSTEM PRIVATE
+        ${FREETYPE_INCLUDE_DIRS} ${VTK_INCLUDE_DIRS})
+    target_link_libraries(loch-vtk-text-atlas-test PRIVATE
+        common-utils ${FREETYPE_LIBRARIES} ${VTK_LIBRARIES})
+    vtk_module_autoinit(TARGETS loch-vtk-text-atlas-test MODULES ${VTK_LIBRARIES})
+    add_test(NAME loch-vtk-text-atlas COMMAND loch-vtk-text-atlas-test)
+    add_executable(loch-vtk-camera-test
+        tests/vtk_camera_test.cxx
+        lxVTKCamera.cxx lxData.cxx lxLRUD.cxx lxTriGeom.cxx lxImgIO.cxx lxSetup.cxx)
+    target_compile_definitions(loch-vtk-camera-test PRIVATE LOCH_VTK_BRIDGE LOCH "LX${THPLATFORM}")
+    target_compile_options(loch-vtk-camera-test PRIVATE ${CXX_FLAGS_WITHOUT_INCLUDE_DIRS})
+    target_include_directories(loch-vtk-camera-test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+    target_include_directories(loch-vtk-camera-test SYSTEM PRIVATE
+        ${FREETYPE_INCLUDE_DIRS} ${wxWidgets_INCLUDE_DIRS} ${VTK_INCLUDE_DIRS})
+    target_link_libraries(loch-vtk-camera-test PRIVATE
+        common-utils TR ${wxWidgets_LIBRARIES} ${VTK_LIBRARIES}
+        ${JPEG_LIBRARIES} OpenGL::GLU fmt::fmt)
+    vtk_module_autoinit(TARGETS loch-vtk-camera-test MODULES ${VTK_LIBRARIES})
+    add_test(NAME loch-vtk-camera
+        COMMAND loch-vtk-camera-test ${CMAKE_SOURCE_DIR}/samples/survex/use/use.3d)
+    if (EXISTS ${CMAKE_SOURCE_DIR}/loch/baseline/dense-grid.lox)
+        add_test(NAME loch-vtk-dense-coordinates
+            COMMAND loch-vtk-camera-test
+                ${CMAKE_SOURCE_DIR}/samples/survex/use/use.3d
+                ${CMAKE_SOURCE_DIR}/loch/baseline/dense-grid.lox)
+        if (EXISTS ${CMAKE_SOURCE_DIR}/loch/baseline/rabbit.lox)
+            add_test(NAME loch-vtk-opaque-sources
+                COMMAND loch-vtk-camera-test
+                    ${CMAKE_SOURCE_DIR}/samples/survex/use/use.3d
+                    ${CMAKE_SOURCE_DIR}/loch/baseline/dense-grid.lox
+                    ${CMAKE_SOURCE_DIR}/loch/baseline/rabbit.lox)
+        endif()
+    endif()
+endif()
 add_dependencies(loch thversion)
 if (WIN32)
     add_dependencies(loch generate_resource)

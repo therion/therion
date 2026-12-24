@@ -41,6 +41,11 @@ set(LOCH_SOURCES
     lxTriGeom.cxx
 )
 
+if (LOCH_VTK_BRIDGE)
+    list(APPEND LOCH_HEADERS lxVTKBridge.h lxVTKCamera.h lxVTKTextAtlas.h)
+    list(APPEND LOCH_SOURCES lxVTKBridge.cxx lxVTKCamera.cxx lxVTKTextAtlas.cxx)
+endif()
+
 set(LOCH_LOCALES bg cs de en_GB es fr it ru sk sl)
 # we need to set the files as sources only on macOS
 if (APPLE)

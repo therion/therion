@@ -26,7 +26,31 @@
 #include <wx/stattext.h>
 #include <wx/textctrl.h>
 
+#include <algorithm>
+#include <chrono>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+
 #include <vtkObject.h>
+
+#ifdef LXLINUX
+static long baselineResidentKiB()
+{
+  FILE * status = fopen("/proc/self/status", "r");
+  if (status == nullptr) return -1;
+  char line[256];
+  long residentKiB = -1;
+  while (fgets(line, sizeof(line), status) != nullptr) {
+    if (std::strncmp(line, "VmRSS:", 6) == 0) {
+      sscanf(line + 6, "%ld", &residentKiB);
+      break;
+    }
+  }
+  fclose(status);
+  return residentKiB;
+}
+#endif
 
 #include "lxData.h"
 #include "lxGUI.h"
@@ -681,6 +705,10 @@ void lxFrame::OnAll(wxCommandEvent& event)
       this->DetectFileType();
       this->ReloadData();
       this->setup->ResetCamera();
+      if (const char * rotate = std::getenv("LOCH_BASELINE_AUTOROTATE");
+          rotate != nullptr && std::strcmp(rotate, "1") == 0) {
+        this->canvas->StartBaselineRotation();
+      }
       this->canvas->ForceRefresh();
       break;
 
@@ -1265,7 +1293,40 @@ void lxFrame::LoadData(wxString fName, int fType) {
       this->data->m_input.InterpolateMissingLRUD();
       break;
   }
+  const auto rebuildStart = std::chrono::steady_clock::now();
   this->data->Rebuild();
+  if (const char * profile = std::getenv("LOCH_BASELINE_PROFILE");
+      profile != nullptr && std::strcmp(profile, "1") == 0) {
+    const double rebuildMs = std::chrono::duration<double, std::milli>(
+      std::chrono::steady_clock::now() - rebuildStart).count();
+    fprintf(stderr, "LOCH_BASELINE rebuild_ms=%.3f\n", rebuildMs);
+  }
+  if (const char * preset = std::getenv("LOCH_BASELINE_PRESET")) {
+    if (std::strcmp(preset, "dense-labels") == 0) {
+      this->setup->m_vis_centerline_station = true;
+      this->setup->m_stlabel_name = true;
+    } else if (std::strcmp(preset, "rabbit-opaque") == 0 ||
+               std::strcmp(preset, "rabbit-transparent") == 0 ||
+               std::strcmp(preset, "rabbit-stereo") == 0) {
+      const bool transparent = std::strcmp(preset, "rabbit-transparent") == 0;
+      this->setup->m_vis_walls = true;
+      this->setup->m_vis_surface = true;
+      this->setup->m_srf_texture = true;
+      this->setup->m_walls_transparency = transparent;
+      this->setup->m_srf_transparency = transparent;
+      this->setup->m_walls_opacity = transparent ? 0.5 : 1.0;
+      this->setup->m_srf_opacity = transparent ? 0.5 : 1.0;
+      this->setup->cam_anaglyph = std::strcmp(preset, "rabbit-stereo") == 0;
+    }
+  }
+  if (const char * stereoMode = std::getenv("LOCH_BASELINE_STEREO_MODE"))
+    this->setup->cam_anaglyph_glasses = std::max(0, std::min(7, std::atoi(stereoMode)));
+  if (const char * stereoBw = std::getenv("LOCH_BASELINE_STEREO_BW"))
+    this->setup->cam_anaglyph_bw = std::strcmp(stereoBw, "1") == 0;
+  if (const char * orthographic = std::getenv("LOCH_BASELINE_ORTHO"))
+    this->setup->cam_persp = std::strcmp(orthographic, "1") != 0;
+  if (const char * units = std::getenv("LOCH_BASELINE_UNITS"))
+    this->m_iniUnits = std::strcmp(units, "imperial") == 0 ? LXUNITS_IMPERIAL : LXUNITS_METRIC;
   wxTheApp->Yield();
   this->canvas->UpdateRenderContents();
   wxTheApp->Yield();
@@ -1274,6 +1335,9 @@ void lxFrame::LoadData(wxString fName, int fType) {
   // We need to have disengaged the wxWindowDisabler here or else we get an
   // assertion failure for the wxMessageBox.
   if (this->data->m_input.m_error.length() > 0) {
+    if (const char * profile = std::getenv("LOCH_BASELINE_PROFILE");
+        profile != nullptr && std::strcmp(profile, "1") == 0)
+      fprintf(stderr, "LOCH_BASELINE input_error=%s\n", this->data->m_input.m_error.c_str());
     wxMessageBox(_("Error reading input file"), _("Error"), wxICON_ERROR | wxOK);
   } else {
     this->m_fileHistory->AddFileToHistory(this->m_fileName);
@@ -1310,7 +1374,14 @@ bool lxApp::OnInit()
     m_locale.AddCatalog(wxT("loch"));
     m_path = wxFileName(this->argv[0]);
 
-    vtkObject::GlobalWarningDisplayOff();
+#ifdef LOCH_VTK_BRIDGE
+    const char* vtkTrace = std::getenv("LOCH_VTK_TRACE");
+    if (vtkTrace != nullptr && std::strcmp(vtkTrace, "1") == 0) {
+      vtkObject::GlobalWarningDisplayOn();
+      std::fprintf(stderr, "LOCH_VTK startup\n");
+    } else
+#endif
+      vtkObject::GlobalWarningDisplayOff();
 
 #if wxUSE_DISPLAY
     //multi screen support
@@ -1348,6 +1419,10 @@ bool lxApp::OnInit()
 #endif
   
     this->frame->Show(true);
+#ifdef LOCH_VTK_BRIDGE
+    if (vtkTrace != nullptr && std::strcmp(vtkTrace, "1") == 0)
+      std::fprintf(stderr, "LOCH_VTK window shown\n");
+#endif
     this->frame->canvas->SetFocus();
 
     if (this->argc > 1) {
@@ -1367,7 +1442,146 @@ void lxFrame::OpenFile(const wxString & fName)
       this->DetectFileType();
       this->ReloadData();
       this->setup->ResetCamera();
+      if (const char * rotate = std::getenv("LOCH_BASELINE_AUTOROTATE");
+          rotate != nullptr && std::strcmp(rotate, "1") == 0) {
+        this->canvas->StartBaselineRotation();
+      }
       this->canvas->ForceRefresh();
+      if (const char * exportName = std::getenv("LOCH_BASELINE_EXPORT")) {
+        const wxString output = wxString::FromUTF8(exportName);
+        this->CallAfter([this, output]() {
+          lxRenderData & render = *this->m_renderData;
+          render.m_askFName = false;
+          render.m_imgFileName = output;
+          const wxString extension = wxFileName(output).GetExt().Lower();
+          render.m_imgFileType = extension == "pdf" ? 0 : extension == "png" ? 1 : 2;
+          render.m_imgResolution = 150.0;
+          render.m_imgWidth = 300.0;
+          render.m_imgHeight = 200.0;
+          render.m_scale = 2000.0;
+          if (const char * white = std::getenv("LOCH_BASELINE_EXPORT_WHITE_BG"))
+            render.m_imgWhiteBg = std::strcmp(white, "0") != 0;
+          render.m_scaleMode = LXRENDER_FIT_SCREEN;
+          if (const char * mode = std::getenv("LOCH_BASELINE_EXPORT_MODE")) {
+            if (std::strcmp(mode, "width") == 0) render.m_scaleMode = LXRENDER_FIT_WIDTH;
+            if (std::strcmp(mode, "height") == 0) render.m_scaleMode = LXRENDER_FIT_HEIGHT;
+            if (std::strcmp(mode, "scale") == 0) render.m_scaleMode = LXRENDER_FIT_SCALE;
+          }
+          this->canvas->Refresh(false);
+          this->canvas->Update();
+          this->canvas->ctx.SetCurrent(*this->canvas);
+          int repeats = 1;
+          if (const char * repeatValue = std::getenv("LOCH_BASELINE_EXPORT_REPEAT"))
+            repeats = std::max(1, std::min(10, std::atoi(repeatValue)));
+          for (int iteration = 0; iteration < repeats; iteration++) {
+            const auto exportStart = std::chrono::steady_clock::now();
+            render.Render(this, this->canvas);
+            const double exportMs = std::chrono::duration<double, std::milli>(
+              std::chrono::steady_clock::now() - exportStart).count();
+            fprintf(stderr, "LOCH_BASELINE export_ms=%.3f mode=%ld repeat=%d output=%s\n",
+                    exportMs, render.m_scaleMode, iteration + 1, output.mb_str().data());
+#ifdef LXLINUX
+            fprintf(stderr, "LOCH_BASELINE rss_kib=%ld after=export repeat=%d\n",
+                    baselineResidentKiB(), iteration + 1);
+#endif
+          }
+        });
+      }
+      if (const char * sceneName = std::getenv("LOCH_BASELINE_SCENE_XML")) {
+        const wxString scenePath = wxString::FromUTF8(sceneName);
+        this->CallAfter([this, scenePath]() {
+          wxXmlDocument document;
+          wxXmlNode * scene = new wxXmlNode(wxXML_ELEMENT_NODE, _T("Scene"));
+          this->setup->SaveToXMLNode(scene);
+          this->setup->SaveSceneToXMLNode(scene);
+          document.SetRoot(scene);
+          fprintf(stderr, "LOCH_BASELINE scene_saved=%d output=%s\n",
+                  document.Save(scenePath) ? 1 : 0, scenePath.mb_str().data());
+        });
+      }
+      if (const char * presentationName = std::getenv("LOCH_BASELINE_PRESENTATION")) {
+        const wxString presentationPath = wxString::FromUTF8(presentationName);
+        this->CallAfter([this, presentationPath]() {
+          wxXmlNode saved(wxXML_ELEMENT_NODE, _T("Scene"));
+          this->setup->SaveToXMLNode(&saved);
+          this->setup->SaveSceneToXMLNode(&saved);
+
+          wxXmlNode * root = new wxXmlNode(wxXML_ELEMENT_NODE, _T("LochPresentation"));
+          root->AddAttribute(_T("loop-animation"), _T("false"));
+          root->AddAttribute(_T("scene-changes"), _T("true"));
+          root->AddAttribute(_T("transparency-sorting"), _T("true"));
+          auto appendScene = [this, root](const wxString & label) {
+            wxXmlNode * scene = new wxXmlNode(wxXML_ELEMENT_NODE, _T("Scene"));
+            this->setup->SaveToXMLNode(scene);
+            this->setup->SaveSceneToXMLNode(scene);
+            scene->AddAttribute(_T("name"), label);
+            scene->AddAttribute(_T("duration"), _T("0.1"));
+            scene->AddAttribute(_T("rotations"), _T("0"));
+            scene->AddAttribute(_T("rotation-duration"), _T("15"));
+            scene->AddAttribute(_T("walker-mode"), _T("false"));
+            scene->AddAttribute(_T("transition-view"), _T("false"));
+            root->AddChild(scene);
+          };
+          appendScene(_T("Opaque terrain"));
+          this->setup->cam_dir += 30.0;
+          if (this->setup->cam_dir >= 360.0) this->setup->cam_dir -= 360.0;
+          this->setup->m_vis_surface = false;
+          this->setup->UpdatePos();
+          appendScene(_T("Terrain hidden"));
+          this->setup->LoadFromXMLNode(&saved);
+          this->setup->LoadSceneFromXMLNode(&saved);
+
+          this->m_pres->SetRoot(root);
+          this->m_presentationDlg->UpdateList();
+          const bool savedPresentation = this->m_pres->Save(presentationPath);
+          fprintf(stderr, "LOCH_BASELINE presentation_saved=%d scenes=2 output=%s\n",
+                  savedPresentation ? 1 : 0, presentationPath.mb_str().data());
+          if (savedPresentation && std::getenv("LOCH_BASELINE_PRESENTATION_EXPORT")) {
+            this->canvas->ctx.SetCurrent(*this->canvas);
+            this->m_presentationDlg->ExportPresentation();
+            if (const char * afterName = std::getenv("LOCH_BASELINE_SCENE_AFTER")) {
+              const wxString afterPath = wxString::FromUTF8(afterName);
+              wxXmlDocument after;
+              wxXmlNode * scene = new wxXmlNode(wxXML_ELEMENT_NODE, _T("Scene"));
+              this->setup->SaveToXMLNode(scene);
+              this->setup->SaveSceneToXMLNode(scene);
+              after.SetRoot(scene);
+              fprintf(stderr, "LOCH_BASELINE scene_after_saved=%d output=%s\n",
+                      after.Save(afterPath) ? 1 : 0, afterPath.mb_str().data());
+            }
+          }
+        });
+      }
+      if (const char * reloadValue = std::getenv("LOCH_BASELINE_RELOADS")) {
+        const int reloads = std::max(0, std::min(10, std::atoi(reloadValue)));
+        this->CallAfter([this, reloads]() {
+          for (int iteration = 0; iteration < reloads; iteration++) {
+            const auto reloadStart = std::chrono::steady_clock::now();
+            this->ReloadData();
+            this->setup->ResetCamera();
+            const double reloadMs = std::chrono::duration<double, std::milli>(
+              std::chrono::steady_clock::now() - reloadStart).count();
+            fprintf(stderr, "LOCH_BASELINE reload_ms=%.3f repeat=%d\n", reloadMs, iteration + 1);
+#ifdef LXLINUX
+            fprintf(stderr, "LOCH_BASELINE rss_kib=%ld after=reload repeat=%d\n",
+                    baselineResidentKiB(), iteration + 1);
+#endif
+          }
+          this->canvas->ForceRefresh();
+          if (const char * afterName = std::getenv("LOCH_BASELINE_EXPORT_AFTER_RELOAD")) {
+            const wxString afterPath = wxString::FromUTF8(afterName);
+            lxRenderData & render = *this->m_renderData;
+            render.m_askFName = false;
+            render.m_imgFileType = 1;
+            render.m_imgFileName = afterPath;
+            render.m_scaleMode = LXRENDER_FIT_SCREEN;
+            this->canvas->Update();
+            this->canvas->ctx.SetCurrent(*this->canvas);
+            render.Render(this, this->canvas);
+            fprintf(stderr, "LOCH_BASELINE reload_export=%s\n", afterPath.mb_str().data());
+          }
+        });
+      }
 }
 
 

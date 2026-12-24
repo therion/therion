@@ -188,6 +188,8 @@ bool lxDataTexture::SetImage(lxImageRGB img)
 {
   this->Clear();
   this->image = std::move(img);
+  this->iw = double(this->image.width);
+  this->ih = double(this->image.height);
   return !this->image.data.empty();
 }
 
@@ -275,6 +277,14 @@ void lxData::Rebuild()
     * lWpoints = vtkPoints::New(),
 		* spoints = vtkPoints::New(),
     * cl_points = vtkPoints::New();
+#ifdef LOCH_VTK_BRIDGE
+  // The VTK renderer subtracts a local origin before uploading geometry.
+  // Preserve survey coordinates until then, especially million-metre grids.
+  sWpoints->SetDataTypeToDouble();
+  lWpoints->SetDataTypeToDouble();
+  spoints->SetDataTypeToDouble();
+  cl_points->SetDataTypeToDouble();
+#endif
   vtkCellArray * sWpolys = vtkCellArray::New(),
     * lWpolys = vtkCellArray::New(),
     * sWstrips = vtkCellArray::New(),
@@ -610,4 +620,3 @@ void lxData::AddSelectedSurvey(size_t id)
 {
 	this->m_selected_surveys.insert(id);
 }
-

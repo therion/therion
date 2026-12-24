@@ -29,8 +29,15 @@
 #include <OpenGL/gl.h>
 #include <OpenGL/glu.h>
 #else
+#ifdef LXLINUX
+#define GL_GLEXT_PROTOTYPES
+#endif
 #include <GL/gl.h>
 #include <GL/glu.h>
+#ifdef LXLINUX
+#include <GL/glx.h>
+#include <GL/glxext.h>
+#endif
 #endif
 
 #include "lxGLC.h"
@@ -43,12 +50,47 @@
 #include "lxFNT10x20_bdf.h"
 #include "lxFNTFreeSans_ttf.h"
 #include "lxRender.h"
+#ifdef LOCH_VTK_BRIDGE
+#include "lxVTKBridge.h"
+#endif
 
 #include <TR/tr.h>
 
 #include <fmt/format.h>
 
 #include <numbers>
+#include <chrono>
+#include <cstdlib>
+#include <cstring>
+
+namespace {
+
+using BaselineClock = std::chrono::steady_clock;
+
+bool baselineProfileEnabled()
+{
+  static const bool enabled = [] {
+    const char * value = std::getenv("LOCH_BASELINE_PROFILE");
+    return value != nullptr && value[0] == '1' && value[1] == '\0';
+  }();
+  return enabled;
+}
+
+bool baselineFpsEnabled()
+{
+  static const bool enabled = [] {
+    const char * value = std::getenv("LOCH_BASELINE_FPS");
+    return value != nullptr && value[0] == '1' && value[1] == '\0';
+  }();
+  return enabled;
+}
+
+double baselineMilliseconds(BaselineClock::time_point start)
+{
+  return std::chrono::duration<double, std::milli>(BaselineClock::now() - start).count();
+}
+
+} // namespace
 
 #define LXTRCBORDER (this->m_renderData->m_scaleMode == LXRENDER_FIT_SCREEN ? 0 : 16)
 
@@ -86,12 +128,38 @@ int wx_gl_window_attribs[] = {
 	WX_GL_DEPTH_SIZE, 24,
 	0 };
 
+#if defined(LOCH_VTK_BRIDGE) && !defined(LXLINUX)
+namespace {
+const wxGLContextAttrs* vtkContextAttributes()
+{
+  static wxGLContextAttrs attrs;
+  static const bool ready = [] {
+    attrs.CoreProfile().OGLVersion(3, 2).EndList();
+    return true;
+  }();
+  (void)ready;
+  return &attrs;
+}
+}
+#endif
+
 
 lxGLCanvas::lxGLCanvas(struct lxSetup * stp, struct lxData * dat, 
                        wxWindow *parent, wxWindowID id,
                        const wxPoint& pos, const wxSize& size, long style, const wxString& name)
                        : wxGLCanvas(parent, id, wx_gl_window_attribs, pos, size, style, name),
+#ifdef LOCH_VTK_BRIDGE
+#ifdef LXLINUX
+                         // wxGTK/GLX on Xwayland can reject versioned context
+                         // creation with BadValue. Validate the actual context
+                         // version before handing it to VTK instead.
                          ctx(this)
+#else
+                         ctx(this, nullptr, vtkContextAttributes())
+#endif
+#else
+                         ctx(this)
+#endif
 {
   this->frame = NULL;
   this->data = dat;
@@ -144,6 +212,13 @@ lxGLCanvas::lxGLCanvas(struct lxSetup * stp, struct lxData * dat,
 
   this->m_initTextures = true;
 
+  this->m_baselineTimer.SetOwner(this);
+  this->Bind(wxEVT_TIMER, &lxGLCanvas::OnBaselineTimer, this, this->m_baselineTimer.GetId());
+
+#ifdef LOCH_VTK_BRIDGE
+  this->m_vtkBridge = std::make_unique<lxVTKBridge>(*this, this->ctx, *this->setup, *this->data);
+#endif
+
 }
 
 
@@ -156,6 +231,10 @@ bool lxGLCanvas::IsRenderingOff()
 
 lxGLCanvas::~lxGLCanvas()
 {
+  this->m_baselineTimer.Stop();
+#ifdef LOCH_VTK_BRIDGE
+  this->m_vtkBridge.reset();
+#endif
   this->TRCDestroy();
   delete this->m_fntTitleS;
   delete this->m_fntNumericS;
@@ -178,6 +257,7 @@ void lxGLCanvas::RenderScreen()
 
   glViewport(0, 0, (GLint) this->ww, (GLint) this->wh);
   if (this->m_sInit) this->InitializeS();
+  const auto sceneStart = BaselineClock::now();
   if (this->setup->cam_anaglyph) {
 
     glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
@@ -204,10 +284,18 @@ void lxGLCanvas::RenderScreen()
   }
   glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
 
+  const double sceneMs = baselineMilliseconds(sceneStart);
+  const auto stationsStart = BaselineClock::now();
   this->RenderOffList();
+  const double stationsMs = baselineMilliseconds(stationsStart);
 
+  const auto indicatorsStart = BaselineClock::now();
   if (this->setup->m_vis_indicators)
     this->RenderInds();
+
+  if (baselineProfileEnabled())
+    fprintf(stderr, "LOCH_BASELINE screen %ld %ld scene_submit_ms=%.3f stations_ms=%.3f indicators_ms=%.3f\n",
+            this->ww, this->wh, sceneMs, stationsMs, baselineMilliseconds(indicatorsStart));
 
 }
 
@@ -221,10 +309,104 @@ void lxGLCanvas::OnPaint( wxPaintEvent& WXUNUSED(event))
 
   wxPaintDC dc(this);
 
+#ifdef LOCH_VTK_BRIDGE
+  if (!this->ctx.SetCurrent(*this))
+    return;
+  if (!this->m_vtkContextChecked) {
+    const char* version = reinterpret_cast<const char*>(glGetString(GL_VERSION));
+    int major = 0, minor = 0;
+    this->m_vtkContextSuitable = version != nullptr &&
+      std::sscanf(version, "%d.%d", &major, &minor) == 2 &&
+      (major > 3 || (major == 3 && minor >= 2));
+    const char* vendor = reinterpret_cast<const char*>(glGetString(GL_VENDOR));
+    const char* renderer = reinterpret_cast<const char*>(glGetString(GL_RENDERER));
+    fprintf(stderr, "LOCH_VTK OpenGL vendor=%s renderer=%s version=%s suitable=%d\n",
+            vendor != nullptr ? vendor : "unknown",
+            renderer != nullptr ? renderer : "unknown",
+            version != nullptr ? version : "unknown", this->m_vtkContextSuitable ? 1 : 0);
+    this->m_vtkContextChecked = true;
+  }
+  if (!this->m_vtkContextSuitable)
+    return;
+  if (this->m_vtkBridge && this->frame)
+    this->m_vtkBridge->SetUnits(this->frame->m_iniUnits);
+  if (!this->m_isO && this->m_vtkBridge &&
+      this->m_vtkBridge->Render(int(this->ww), int(this->wh), this->m_sCameraWalkMode))
+    this->SwapBuffers();
+  return;
+#endif
+
   if (!this->m_isO) {
     this->ctx.SetCurrent(*this);
+    if (baselineProfileEnabled()) {
+      static bool reported = false;
+      if (!reported) {
+        auto glString = [](GLenum name) {
+          const GLubyte * value = glGetString(name);
+          return value != nullptr ? reinterpret_cast<const char *>(value) : "unknown";
+        };
+        fprintf(stderr, "LOCH_BASELINE gl vendor=%s renderer=%s version=%s viewport=%ldx%ld scale=%.3f\n",
+                glString(GL_VENDOR), glString(GL_RENDERER), glString(GL_VERSION),
+                this->ww, this->wh, this->GetContentScaleFactor());
+#ifdef LXLINUX
+        Display * display = glXGetCurrentDisplay();
+        const GLXDrawable drawable = glXGetCurrentDrawable();
+        const char * extensions = display != nullptr ?
+          glXQueryExtensionsString(display, DefaultScreen(display)) : nullptr;
+        if (display != nullptr && drawable != 0 && extensions != nullptr &&
+            std::strstr(extensions, "GLX_EXT_swap_control") != nullptr) {
+          unsigned int interval = 0;
+          glXQueryDrawable(display, drawable, GLX_SWAP_INTERVAL_EXT, &interval);
+          fprintf(stderr, "LOCH_BASELINE swap_interval=%u api=GLX_EXT_swap_control\n", interval);
+        } else {
+          fprintf(stderr, "LOCH_BASELINE swap_interval=unknown\n");
+        }
+#endif
+        reported = true;
+      }
+    }
+    const auto frameStart = BaselineClock::now();
+#ifdef LXLINUX
+    GLuint gpuQuery = 0;
+    if (const char * gpu = std::getenv("LOCH_BASELINE_GPU");
+        gpu != nullptr && std::strcmp(gpu, "1") == 0) {
+      int major = 0, minor = 0;
+      const char * version = reinterpret_cast<const char *>(glGetString(GL_VERSION));
+      if (version != nullptr && sscanf(version, "%d.%d", &major, &minor) == 2 &&
+          (major > 3 || (major == 3 && minor >= 3))) {
+        glGenQueries(1, &gpuQuery);
+        if (gpuQuery != 0) glBeginQuery(GL_TIME_ELAPSED, gpuQuery);
+      }
+    }
+#endif
     this->RenderScreen();
+#ifdef LXLINUX
+    if (gpuQuery != 0) {
+      glEndQuery(GL_TIME_ELAPSED);
+      GLuint64 nanoseconds = 0;
+      glGetQueryObjectui64v(gpuQuery, GL_QUERY_RESULT, &nanoseconds);
+      fprintf(stderr, "LOCH_BASELINE gpu_render_ms=%.3f\n", double(nanoseconds) / 1000000.0);
+      glDeleteQueries(1, &gpuQuery);
+    }
+#endif
+    const double renderMs = baselineMilliseconds(frameStart);
+    const auto swapStart = BaselineClock::now();
     SwapBuffers();
+    if (baselineProfileEnabled())
+      fprintf(stderr, "LOCH_BASELINE paint render_submit_ms=%.3f swap_ms=%.3f total_ms=%.3f\n",
+              renderMs, baselineMilliseconds(swapStart), baselineMilliseconds(frameStart));
+    if (baselineFpsEnabled() && this->m_baselineTimer.IsRunning()) {
+      static BaselineClock::time_point intervalStart = BaselineClock::now();
+      static long frameCount = 0;
+      frameCount++;
+      const double seconds = std::chrono::duration<double>(BaselineClock::now() - intervalStart).count();
+      if (seconds >= 5.0) {
+        fprintf(stderr, "LOCH_BASELINE fps=%.3f frames=%ld seconds=%.3f\n",
+                double(frameCount) / seconds, frameCount, seconds);
+        frameCount = 0;
+        intervalStart = BaselineClock::now();
+      }
+    }
   }
 
 }
@@ -244,11 +426,16 @@ void lxGLCanvas::OnSize(wxSizeEvent& event)
   // set GL viewport (not called by wxGLCanvas::OnSize on all platforms...)
   int w, h;
   this->GetClientSize(&w, &h);
-  this->setup->cam_width = double((GLfloat) w / (GLfloat) h);
+  if (h > 0)
+    this->setup->cam_width = double((GLfloat) w / (GLfloat) h);
   w = int(this->GetContentScaleFactor() * w);
   h = int(this->GetContentScaleFactor() * h);
   this->ww = w;
   this->wh = h;
+#ifdef LOCH_VTK_BRIDGE
+  if (w > 0 && h > 0)
+    this->Refresh(false);
+#endif
 #ifdef __WXMSW__
   this->ForceRefresh();
 #endif
@@ -283,19 +470,36 @@ void lxGLCanvas::InitializeS()
 
 void lxGLCanvas::UpdateRenderList()
 {
+#ifdef LOCH_VTK_BRIDGE
+  if (this->m_vtkBridge) {
+    if (this->frame)
+      this->m_vtkBridge->SetUnits(this->frame->m_iniUnits);
+    this->m_vtkBridge->UpdateScene(this->shift);
+  }
+  return;
+#endif
+  const auto start = BaselineClock::now();
   this->ctx.SetCurrent(*this);
   if (this->m_sList == 0) 
     this->m_sList = glGenLists(1);
   glNewList(this->m_sList, GL_COMPILE);
   this->RenderAll();
   glEndList();
+  if (baselineProfileEnabled())
+    fprintf(stderr, "LOCH_BASELINE compile_list_ms=%.3f\n", baselineMilliseconds(start));
 }
 
 
 
 void lxGLCanvas::UpdateRenderContents()
 {
+  const auto start = BaselineClock::now();
   this->setup->UpdateData();
+#ifdef LOCH_VTK_BRIDGE
+  this->shift = (this->setup->data_limits.max + this->setup->data_limits.min) / 2.0;
+  return; // No fixed-function texture upload in the VTK context.
+#endif
+  const double updateDataMs = baselineMilliseconds(start);
   if (!this->data->m_textureSurface.image.data.empty()) {
     GLint newTSizeO, newTSizeS;
     newTSizeO = this->m_maxTSizeO;
@@ -343,6 +547,9 @@ void lxGLCanvas::UpdateRenderContents()
   }
   this->shift = 
     (this->setup->data_limits.max + this->setup->data_limits.min) / 2.0;  
+  if (baselineProfileEnabled())
+    fprintf(stderr, "LOCH_BASELINE update_data_ms=%.3f contents_total_ms=%.3f\n",
+            updateDataMs, baselineMilliseconds(start));
 }
 
 
@@ -828,6 +1035,23 @@ void lxGLCanvas::OnIdle(wxIdleEvent& event)	{
       break;
   }
   
+}
+
+void lxGLCanvas::StartBaselineRotation()
+{
+  this->m_sCameraAutoRotate = true;
+  this->m_sCameraAutoRotateCounter = 0;
+  this->m_sCameraAutoRotateSWatch.Start();
+  const bool started = this->m_baselineTimer.Start(16);
+  if (baselineProfileEnabled())
+    fprintf(stderr, "LOCH_BASELINE rotation_timer_started=%d\n", started ? 1 : 0);
+}
+
+void lxGLCanvas::OnBaselineTimer(wxTimerEvent& WXUNUSED(event))
+{
+  if (baselineProfileEnabled())
+    fprintf(stderr, "LOCH_BASELINE rotation_tick\n");
+  this->CameraAutoRotate();
 }
 
 

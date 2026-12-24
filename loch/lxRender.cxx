@@ -769,6 +769,13 @@ void lxRenderFile::RenderBMPHeader() {
 
 void lxRenderData::Render(wxWindow * parent, lxGLCanvas * glc)
 {
+#ifdef LOCH_VTK_BRIDGE
+  // The VTK bridge is a window/context smoke test. Legacy display lists are
+  // intentionally not built in this mode; exporting them would be blank.
+  wxMessageBox(_("Image export is not available in the experimental VTK renderer yet."),
+               _("Loch"), wxOK | wxICON_INFORMATION, parent);
+  return;
+#endif
 
   lxRenderFile pf(parent, this, glc);
   
@@ -997,4 +1004,3 @@ void lxRenderFile::RenderPDFFooter()
 
   fclose(this->m_fileTMP);
 }
-
