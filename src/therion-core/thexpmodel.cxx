@@ -44,13 +44,14 @@
 #include "thcs.h"
 #include "thtexfonts.h"
 #include "thlang.h"
-#include "thfilehandle.h"
 #include "thparse.h"
 #include "therion.h"
 #include <filesystem>
 
 #include <cstring>
 #include <format>
+
+namespace fs = std::filesystem;
 
 thexpmodel::thexpmodel() {
   this->format = TT_EXPMODEL_FMT_UNKNOWN;
@@ -238,7 +239,7 @@ void thexpmodel::export_3d_file(class thdatabase * dbp)
   std::string fnmb = "cave";
   // VG 290316: Set the filename as a cave name instead of "cave". The top-level survey name will be even better
   try {
-    fnmb = std::filesystem::path(this->outpt).filename().string();
+    fnmb = fs::path(this->outpt).filename().string();
   } catch(const std::exception& e) {
     thwarning(std::format("unable to obtain output file name -- {}", e.what()));
   }
@@ -770,22 +771,11 @@ void thexpmodel::export_vrml_file(class thdatabase * dbp) {
               "\tmaterial Material {\n\t\tdiffuseColor 0.3 1.0 0.1\n\t\ttransparency 0.5\n\t}\n");
             if (has_texture) {
               const auto tifn = std::format("{}.img{}.{}", fnm, imgn++, srfc->pict_type == TT_IMG_TYPE_JPEG ? "jpg" : "png");
-              auto texf = thopen_file(tifn, "wb");
-              auto xf = thopen_file(srfc->pict_name, "rb");
-              if (texf != NULL) {
-                if (xf != NULL) {
-                  fseek(xf.get(), 0, SEEK_END);
-                  size_t fsz = ftell(xf.get());
-                  fseek(xf.get(), 0, SEEK_SET);
-                  if (fsz > 0) {
-                    char * cdata = new char [fsz];
-                    thassert(fread(cdata, 1, fsz, xf.get()) == fsz);
-                    fwrite(cdata, 1, fsz, texf.get());
-                    delete [] cdata;
-                  }
-                }
+              if (std::error_code ec; fs::copy_file(srfc->pict_name, tifn, fs::copy_options::overwrite_existing, ec)) {
                 fprintf(pltf,
                   "\ttexture ImageTexture {\n\t\turl [\"%s\"]\n\t}\n", tifn.c_str());
+              } else {
+                thwarning(std::format("can't copy texture {} to {} -- {}", srfc->pict_name, tifn, ec.message()));
               }
             }
             fprintf(pltf,
