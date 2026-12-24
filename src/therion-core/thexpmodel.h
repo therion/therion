@@ -184,6 +184,8 @@ class thexpmodel : public thexport {
 
   bool is_leg_exported(class thdb1dl * l); ///< Whether to export leg.
 
+  static int get_survex_style(int data_type); ///< Return Survex style for a Therion leg type.
+
   void export_3d_file(class thdatabase * dbp);  ///< Export survex 3d file.
   
   void export_plt_file(class thdatabase * dbp);  ///< Export compass plt file.

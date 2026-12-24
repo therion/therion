@@ -148,3 +148,29 @@ TEST_CASE("thdecode_arg")
     CHECK(thdecode_arg("line\tbreak\n") == "\"line\tbreak\n\"");
     CHECK(thdecode_arg("control\x01byte") == "\"control\x01byte\"");
 }
+
+TEST_CASE("thdecode_c")
+{
+    CHECK(thdecode_c("") == "");
+    CHECK(thdecode_c("plain text") == "plain text");
+    CHECK(thdecode_c(R"(say "hello" with \)") == R"(say \"hello\" with \\)");
+
+    const std::string del(1, static_cast<char>(127));
+    CHECK(thdecode_c(del) == del);
+
+    const std::string bytes("\x01\x1F\x80\xFF", 4);
+    CHECK(thdecode_c(bytes) == R"(""\x01""""\x1F""""\x80""""\xFF"")");
+}
+
+TEST_CASE("thdecode_tcl")
+{
+    CHECK(thdecode_tcl("") == "");
+    CHECK(thdecode_tcl("plain text") == "plain text");
+    CHECK(thdecode_tcl(R"(say "hello" [world] with \)") == R"(say \042hello\042 \133world] with \\)");
+
+    const std::string bytes("\x01\x1F\x80\xFF", 4);
+    CHECK(thdecode_tcl(bytes) == R"(\001\037\200\377)");
+
+    const std::string del(1, static_cast<char>(127));
+    CHECK(thdecode_tcl(del) == del);
+}

@@ -283,11 +283,14 @@ bool th_is_extkeyword(const char * str);
 /**
  * Decode string into C format.
  */
- 
-void thdecode_c(std::string * dest, const char * src);
+std::string thdecode_c(std::string_view src);
 
-void thdecode_tcl(std::string * dest, const char * src);
-
+/**
+ * @brief Escape a string for use in Tcl.
+ * @param src Input string.
+ * @return Escaped string.
+ */
+std::string thdecode_tcl(std::string_view src);
 
 /**
  * @brief Decode string into TeX format.

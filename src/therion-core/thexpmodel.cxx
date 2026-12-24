@@ -62,6 +62,23 @@ thexpmodel::thexpmodel() {
 thexpmodel::~thexpmodel() {
 }
 
+int thexpmodel::get_survex_style(int data_type)
+{
+  switch (data_type) {
+    case TT_DATATYPE_DIVING:
+      return img_STYLE_DIVING;
+    case TT_DATATYPE_CARTESIAN:
+      return img_STYLE_CARTESIAN;
+    case TT_DATATYPE_CYLPOLAR:
+      return img_STYLE_CYLPOLAR;
+    case TT_DATATYPE_NOSURVEY:
+      return img_STYLE_NOSURVEY;
+    case TT_DATATYPE_NORMAL:
+    default:
+      return img_STYLE_NORMAL;
+  }
+}
+
 void thexpmodel::parse_options(int & argx, int nargs, char ** args)
 {
   int optid = thmatch_token(args[argx], thtt_expmodel_opt);
@@ -309,6 +326,7 @@ void thexpmodel::export_3d_file(class thdatabase * dbp)
       if (is_splay)
         leg_flag |= img_FLAG_SPLAY;
 
+      pimg->style = get_survex_style((*tlegs)->leg->data_type);
       img_write_item(pimg, img_LINE, leg_flag, (*tlegs)->survey->get_reverse_full_name(),
           dbp->db1d.station_vec[last_st].x, dbp->db1d.station_vec[last_st].y, dbp->db1d.station_vec[last_st].z);
       cnlegs++;

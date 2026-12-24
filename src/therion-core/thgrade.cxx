@@ -217,8 +217,7 @@ void thgrade::start_insert()
 void thgrade::self_print_library(std::ostream& out) {
   std::print(out, "\toname = \"{}\";\n", this->get_name());
   std::print(out, "\tpgrade->set(thcmd_option_desc(TT_DATAOBJECT_NAME,1),buffer_to_ptr(oname),0,0);\n");
-  thdecode_c(&(this->db->buff_enc), this->get_title());
-  std::print(out, "\toname = \"{}\";\n", this->db->buff_enc.c_str());
+  std::print(out, "\toname = \"{}\";\n", thdecode_c(this->get_title()));
   std::print(out, "\tpgrade->set(thcmd_option_desc(TT_DATAOBJECT_TITLE,1),buffer_to_ptr(oname),TT_UTF_8,0);\n");
   std::print(out, "\tpgrade->dls_length = {};\n", thprintinfnan(this->dls_length));
   std::print(out, "\tpgrade->dls_bearing = {};\n", thprintinfnan(this->dls_bearing));

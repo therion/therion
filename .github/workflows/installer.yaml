@@ -90,39 +90,20 @@ jobs:
     needs: Windows_installer
     if: startsWith(github.ref, 'refs/tags/v') && needs.Windows_installer.outputs.git_branch == 'master' && github.event_name == 'push'
     steps:
-      - name: get the upload url
-        run: |
-          URL=$(curl -s 'https://api.github.com/repos/${{ github.repository }}/releases/tags/${{ needs.Windows_installer.outputs.THID }}' | python3 -c "import sys, json; print(json.load(sys.stdin)['id'])")
-          URL="https://uploads.github.com/repos/${{ github.repository }}/releases/${URL}/assets{?name,label}"
-          echo "URL=$URL" >> $GITHUB_ENV
       - name: Download binaries
         uses: actions/download-artifact@v8
         with:
           name: therion-setup-msys2-${{ needs.Windows_installer.outputs.THID }}
-      - name: Upload installer
-        uses: actions/upload-release-asset@v1
+
+      - name: Upload release assets
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          upload_url: ${{ env.URL }}
-          asset_path: therion-setup-${{ needs.Windows_installer.outputs.THID }}.exe
-          asset_name: therion-setup-${{ needs.Windows_installer.outputs.THID }}.exe
-          asset_content_type: application/exe
-      - name: Upload thbook
-        uses: actions/upload-release-asset@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          upload_url: ${{ env.URL }}
-          asset_path: thbook-${{ needs.Windows_installer.outputs.THID }}.pdf
-          asset_name: thbook-${{ needs.Windows_installer.outputs.THID }}.pdf
-          asset_content_type: application/pdf
-      - name: Upload checksums
-        uses: actions/upload-release-asset@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          upload_url: ${{ env.URL }}
-          asset_path: sha256-${{ needs.Windows_installer.outputs.THID }}.txt
-          asset_name: sha256-${{ needs.Windows_installer.outputs.THID }}.txt
-          asset_content_type: text/plain
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+          THID: ${{ needs.Windows_installer.outputs.THID }}
+        run: |
+          THID="${THID//$'\r'/}"
+          gh release upload "$TAG" --clobber \
+            "therion-setup-${THID}.exe" \
+            "thbook-${THID}.pdf" \
+            "sha256-${THID}.txt"

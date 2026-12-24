@@ -148,11 +148,19 @@ const char * thexport::get_output(const char * defname)
   outptfname = this->cfgpath.c_str();
   if (this->outpt_def) {
     if (thpath_is_absolute(this->outpt))
-      return this->outpt;
+      outptfname = this->outpt;
     else
       outptfname += this->outpt;
   } else {
     outptfname += defname;
+  }
+  // Create the folder of the output file if it is missing (e.g. an empty
+  // `exports' folder that git did not keep). On failure, the export reports
+  // that it can't open the file, as before.
+  const auto folder = std::filesystem::path(outptfname).parent_path();
+  if (!folder.empty()) {
+    std::error_code ec;
+    std::filesystem::create_directories(folder, ec);
   }
   return outptfname.c_str();
 }
