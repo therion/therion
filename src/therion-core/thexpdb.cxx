@@ -287,9 +287,9 @@ void thexpdb::export_sql_file(class thdatabase * dbp)
 			scrapp = dynamic_cast<thscrap*>(oi->get());
 			if (printing) {
 				fprintf(sqlf,"insert into SCRAPS values "
-				  "(%ld, %ld, '%s', %d, %.5lf, %.5lf);\n ",
+				  "(%ld, %ld, %s, %d, %.5lf, %.5lf);\n ",
 				  scrapp->id, (scrapp->fsptr != NULL ? scrapp->fsptr->id : 0), 
-				  scrapp->name, scrapp->proj->id, sql_double(scrapp->maxdist), sql_double(scrapp->avdist));
+				  encodestr(scrapp->name).c_str(), scrapp->proj->id, sql_double(scrapp->maxdist), sql_double(scrapp->avdist));
 			} else {
 				check_strlen(survey_name,scrapp->name);
 			}
@@ -302,9 +302,9 @@ void thexpdb::export_sql_file(class thdatabase * dbp)
 			const auto str = encodestr(mapp->title);
 			if (printing) {
 				fprintf(sqlf,"insert into MAPS values "
-				  "(%ld, %ld, '%s', %s, %d, %.3lf, %.3lf);\n ",
+				  "(%ld, %ld, %s, %s, %d, %.3lf, %.3lf);\n ",
 				  mapp->id, (mapp->fsptr != NULL ? mapp->fsptr->id : 0), 
-				  mapp->name, str.c_str(), mapp->projection_id, sql_double(mapp->stat.get_length()), sql_double(mapp->stat.get_depth())
+				  encodestr(mapp->name).c_str(), str.c_str(), mapp->projection_id, sql_double(mapp->stat.get_length()), sql_double(mapp->stat.get_depth())
 				  );
 				thdb2dmi * cit = mapp->first_item;
 				while (cit != NULL) {

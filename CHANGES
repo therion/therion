@@ -1,5 +1,9 @@
 Therion 6.4.3 (in progress):
 
+therion:
+ * bugs fixed:
+   - SQL export: apostrophes in scrap and map ids were not escaped, which made
+     the exported file invalid
 
 --------------------------------------------------------------------------------
 
