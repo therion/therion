@@ -9,6 +9,7 @@
 #include "thchencdata.h"
 #include "thparse.h"
 #include "thcsdata.h"
+#include "thtexfonts.h"
 #include "thsvg.h"
 
 using namespace std::string_literals;
@@ -118,6 +119,15 @@ TEST_CASE("thdecode_tex")
     CHECK(thdecode_tex(R"(%_&$#@~`^*\{}|")") == R"(\%\_\&\$\#\@\~\`\^\*\\\{\}\|\")");
     CHECK(thdecode_tex("room_1 & 50%") == R"(room\_1 \& 50\%)");
     CHECK(thdecode_tex("caf\xC3\xA9") == "caf\xC3\xA9");
+}
+
+TEST_CASE("thdecode_utf2tex")
+{
+    CHECK(thdecode_utf2tex("") == "");
+    CHECK(thdecode_utf2tex("plain text") == "plain text");
+    CHECK(thdecode_utf2tex(R"(%_()[]&$#@~`^*\{}|")") == R"(%_()[]&$#@~`^*\{}|")");
+    CHECK(thdecode_utf2tex("space tab\there\fform feed") == "space tab\there\fform feed");
+    CHECK(thdecode_utf2tex("left caf\xC3\xA9_right") == "left " + utf2tex("caf\xC3\xA9") + "_right");
 }
 
 TEST_CASE("thdecode_sql")
