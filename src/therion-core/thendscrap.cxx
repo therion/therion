@@ -88,7 +88,7 @@ void thendscrap::set(thcmd_option_desc cod, char ** args, int argenc, unsigned l
   switch (cod.id) {
 
     case TT_DATAOBJECT_NAME:
-      if (th_is_keyword(*args))
+      if (th_is_extkeyword(*args))
         this->name = this->db->strstore(*args);
       else 
         throw thexception(std::format("invalid keyword -- {}", *args));
