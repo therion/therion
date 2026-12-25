@@ -1,0 +1,21 @@
+# Scrap and map ids are extended keywords, so they may contain an apostrophe.
+# It must be doubled in the SQL export, as in titles and station names.
+
+survey quotes
+
+  scrap s'1
+  endscrap
+
+  map m'1 -title "l'abri"
+    s'1
+  endmap
+
+  # ids without an apostrophe are exported unchanged
+  scrap s2
+  endscrap
+
+  map m2
+    s2
+  endmap
+
+endsurvey quotes
