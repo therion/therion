@@ -1,5 +1,9 @@
 Therion 6.4.3 (in progress):
 
+therion:
+ * bugs fixed:
+   - `endscrap' refused scrap ids containing any of the characters + * . , '
+     which `scrap' accepts
 
 --------------------------------------------------------------------------------
 

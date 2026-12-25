@@ -1,0 +1,22 @@
+# The id given to `endscrap' must accept everything the id of `scrap' does.
+#
+# A scrap id is an extended keyword: after the first character it may also
+# contain + * . , and '. `endscrap' used to refuse these characters.
+
+survey endscrap
+
+  scrap x.s
+  endscrap x.s
+
+  # all the extra characters except ', which the SQL export doesn't escape
+  scrap a+b*c.d,e
+  endscrap a+b*c.d,e
+
+  # an ordinary id, and no id at all
+  scrap ordinary-id
+  endscrap ordinary-id
+
+  scrap no.id
+  endscrap
+
+endsurvey endscrap
