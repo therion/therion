@@ -83,7 +83,7 @@ endmacro()
 therion_copy_files(.clang-tidy)
 
 # generate version files
-add_custom_target(thversion python3 set_version.py ${CMAKE_BINARY_DIR}
+add_custom_target(thversion ${Python_EXECUTABLE} set_version.py ${CMAKE_BINARY_DIR}
                   COMMENT "Updating version"
                   BYPRODUCTS ${CMAKE_BINARY_DIR}/thversion.h
                              ${CMAKE_BINARY_DIR}/thbook/version.tex

@@ -1,8 +1,5 @@
-# link libraries statically when crosscompiling
-if (CMAKE_CROSSCOMPILING)
-    set(BUILD_SHARED_LIBS OFF)
-    set(CMAKE_EXE_LINKER_FLAGS "-static")
-endif()
+# find Python for development utilities
+find_package(Python 3.8 REQUIRED)
 
 # therion dependencies
 if (BUILD_THERION)
