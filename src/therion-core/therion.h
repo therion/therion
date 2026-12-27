@@ -32,6 +32,9 @@
  
 #pragma once
 
+#include "thdiag.h"
+
+#include <exception>
 #include <source_location>
 #include <string_view>
 
@@ -43,11 +46,35 @@
 [[noreturn]] void therror(std::string_view message, std::source_location loc = std::source_location::current());
 
 /**
+ * Report error from an exception.
+ *
+ * Writes the exception message to stderr and terminates the program.
+ * The structured part of a thexception is kept for the diagnostics file.
+ */
+[[noreturn]] void therror(const std::exception& e, std::source_location loc = std::source_location::current());
+
+/**
+ * Report error located in the input.
+ *
+ * Writes "file [line] -- message" to stderr and terminates the program.
+ * The location is kept for the diagnostics file.
+ */
+[[noreturn]] void therror(const thdiag_info& info, std::string_view message, std::source_location loc = std::source_location::current());
+
+/**
  * Report warning.
  *
  * Writes warning message to stderr.
  */
 void thwarning(std::string_view message, std::source_location loc = std::source_location::current());
+
+/**
+ * Report warning located in the input.
+ *
+ * Writes "file [line] -- message" to stderr and keeps the location
+ * (and the objects the message refers to) for the diagnostics file.
+ */
+void thwarning(const thdiag_info& info, std::string_view message, std::source_location loc = std::source_location::current());
 
 /**
  * Verbose mode id.

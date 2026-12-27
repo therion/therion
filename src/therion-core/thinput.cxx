@@ -333,13 +333,11 @@ void thinput::open_file(const char * fname)
     }
 #ifdef THWIN32
     if (n_rec == THMAXFREC) {
-      therror(std::format("{} [{}] -- too many file inclusions -- probably input recursion -- {}", \
-      this->get_cif_name(), this->get_cif_line_number(), fname));
+      therror(thobjectsrc(this->get_cif_name(), this->get_cif_line_number()), std::format("too many file inclusions -- probably input recursion -- {}", fname));
     }
 #else
     if (is_rec) {
-      therror(std::format("{} [{}] -- recursive file inclusion -- {}", \
-      this->get_cif_name(), this->get_cif_line_number(), fname));
+      therror(thobjectsrc(this->get_cif_name(), this->get_cif_line_number()), std::format("recursive file inclusion -- {}", fname));
     }
 #endif
     else {
@@ -420,8 +418,7 @@ char * thinput::read_line()
     // Check, if reading was OK.
     
     if (this->last_ptr->sh.fail() && (!(this->last_ptr->sh.eof()))) {
-      therror(std::format("{} [{}] -- line too long", \
-        this->get_cif_name(), this->get_cif_line_number()));
+      therror(thobjectsrc(this->get_cif_name(), this->get_cif_line_number()), "line too long");
     }
     
     // now let's find last non white character
@@ -472,8 +469,7 @@ char * thinput::read_line()
         case TT_INPUT:
           if (this->input_sensitivity) {
             if (this->tmpmb.get_size() != 1)
-              therror(std::format("{} [{}] -- one input file name expected -- {}", \
-                this->get_cif_name(), this->get_cif_line_number(), \
+              therror(thobjectsrc(this->get_cif_name(), this->get_cif_line_number()), std::format("one input file name expected -- {}", \
                 this->valuebf.c_str()));
             else
               this->open_file(*(this->tmpmb.get_buffer()));
@@ -482,14 +478,12 @@ char * thinput::read_line()
           
         case TT_ENCODING:
           if (this->tmpmb.get_size() != 1)
-            therror(std::format("{} [{}] -- encoding name expected -- {}", \
-              this->get_cif_name(), this->get_cif_line_number(), \
+            therror(thobjectsrc(this->get_cif_name(), this->get_cif_line_number()), std::format("encoding name expected -- {}", \
               this->valuebf.c_str()));
           this->last_ptr->encoding = \
             thmatch_token(*(this->tmpmb.get_buffer()), thtt_encoding);
           if (this->last_ptr->encoding == TT_UNKNOWN_ENCODING) {
-            therror(std::format("{} [{}] -- unknown encoding -- {}", \
-              this->get_cif_name(), this->get_cif_line_number(), \
+            therror(thobjectsrc(this->get_cif_name(), this->get_cif_line_number()), std::format("unknown encoding -- {}", \
               this->valuebf.c_str()));
             this->last_ptr->encoding = TT_UTF_8;
           }

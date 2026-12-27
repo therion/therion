@@ -27,6 +27,7 @@ set(THERION_SOURCES
     ${CMAKE_SOURCE_DIR}/src/therion-core/thdb2dxm.cxx
     ${CMAKE_SOURCE_DIR}/src/therion-core/thdb2dxs.cxx
     ${CMAKE_SOURCE_DIR}/src/therion-core/thdb3d.cxx
+    ${CMAKE_SOURCE_DIR}/src/therion-core/thdiag.cxx
     ${CMAKE_SOURCE_DIR}/src/therion-core/thendscrap.cxx
     ${CMAKE_SOURCE_DIR}/src/therion-core/thendsurvey.cxx
     ${CMAKE_SOURCE_DIR}/src/therion-core/thepsparse.cxx

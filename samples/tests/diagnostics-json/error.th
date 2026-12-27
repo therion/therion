@@ -1,0 +1,16 @@
+encoding utf-8
+
+survey error
+
+  centreline
+    data normal from to length compass clino
+    1 2 10 0 0
+  endcentreline
+
+  survey part -namespace off
+    centreline
+      station 7 "missing station"
+    endcentreline
+  endsurvey
+
+endsurvey

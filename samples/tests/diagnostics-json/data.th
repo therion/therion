@@ -1,0 +1,20 @@
+encoding utf-8
+
+survey test
+
+  survey upper
+    centreline
+      data normal from to length compass clino
+      1 2 10 0 0
+      2 3 10 90 0
+    endcentreline
+  endsurvey
+
+  centreline
+    data normal from to length backlength compass clino
+    a b 5 7 0 0
+    equate a 1@upper
+    equate 3@upper 4@upper
+  endcentreline
+
+endsurvey

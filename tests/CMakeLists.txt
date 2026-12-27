@@ -11,6 +11,7 @@ add_executable(utest
     utest-str.cxx
     utest-thdatastation.cxx
     utest-thdb2dab.cxx
+    utest-thdiag.cxx
     utest-thdouble.cxx
     utest-thexception.cxx
     utest-thexpmodel.cxx

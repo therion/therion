@@ -38,6 +38,7 @@
 #include "thproj.h"
 #include "thdatabase.h"
 #include "thlog.h"
+#include "thdiag.h"
 
 #include <Magick++/Functions.h>
 
@@ -51,7 +52,7 @@ const char * thhelp_text =
       "\ntherion [-q] [-L] [-l log-file]\n"
       "\t[-s source-file] [-p search-path]\n"
       "\t[-b|--bezier]\n"
-      "\t[-d] [-x] [cfg-file]\n\n"
+      "\t[-d] [-x] [--diagnostics <file>] [cfg-file]\n\n"
       "therion [-h|--help]\n"
       "        [-v|--version]\n"
       "        [--print-encodings]\n"
@@ -206,6 +207,7 @@ int main(int argc, char * argv[]) {
         therror("can't write therion library to thlibrarydata.cxx");
       }
       thdb.self_print_library(output);
+      get_thdiag().write(false);
       return EXIT_SUCCESS;
     }
 
@@ -263,6 +265,9 @@ int main(int argc, char * argv[]) {
 //    getchar();
 //#endif
 
+    // write diagnostics file
+    get_thdiag().write(false);
+
     //exit the program
     return(EXIT_SUCCESS);
     
@@ -270,7 +275,7 @@ int main(int argc, char * argv[]) {
   }
   catch(const std::exception& e)
   {
-      therror(e.what());
+      therror(e);
   }
 #endif
 

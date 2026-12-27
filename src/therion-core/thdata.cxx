@@ -2803,9 +2803,7 @@ void thdata::set_survey_declination()
       }
       this->dl_survey_declination = csptr->get_declin()->evaluate(ad);
       if (!addef)
-      thwarning(std::format("{} [{}] -- no declination specified for undated survey data -- using average ({:.2f} degrees)",
-        thdbreader.get_cinf()->get_cif_name(),
-        thdbreader.get_cinf()->get_cif_line_number(),
+      thwarning(thobjectsrc(thdbreader.get_cinf()->get_cif_name(), thdbreader.get_cinf()->get_cif_line_number()), std::format("no declination specified for undated survey data -- using average ({:.2f} degrees)",
         this->dl_survey_declination));
     }
   }

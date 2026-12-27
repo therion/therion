@@ -1,5 +1,8 @@
 Therion 6.4.3 (in progress):
 
+therion:
+ * new `--diagnostics <file>' command line option writing warnings and errors
+   as a JSON document, with input file, line and referred stations as fields
 
 --------------------------------------------------------------------------------
 

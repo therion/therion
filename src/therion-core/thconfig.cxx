@@ -644,7 +644,7 @@ void thconfig::load()
       }
     }
     catch (const std::exception& e) {
-      throw thexception(std::format("{} [{}]", this->cfg_file.get_cif_name(), this->cfg_file.get_cif_line_number()), e);
+      throw thexception(thobjectsrc(this->cfg_file.get_cif_name(), this->cfg_file.get_cif_line_number()), e);
     }
   }
   
@@ -744,8 +744,7 @@ void thconfig::load_dbcommand(thmbuffer * valmb) {
       while (inside_cmd) {
       
         if ((ln = this->cfg_file.read_line()) == NULL)
-          throw thexception(std::format("{} [{}] -- {} is missing",this->cfg_file.get_cif_name(),
-            this->cfg_file.get_cif_line_number(),endlnopt));
+          throw thexception(thobjectsrc(this->cfg_file.get_cif_name(), this->cfg_file.get_cif_line_number()), std::format("{} is missing",endlnopt));
                       
         thencode(&this->bf1, ln, this->cfg_file.get_cif_encoding());  
         this->cfg_dblines.append(this->bf1.c_str());  
@@ -791,7 +790,7 @@ void thconfig::load_dbcommand(thmbuffer * valmb) {
     
   // put everything into try block and throw exception, if error
   catch (const std::exception& e) {
-    throw thexception(std::format("{} [{}]", this->cfg_file.get_cif_name(), this->cfg_file.get_cif_line_number()), e);
+    throw thexception(thobjectsrc(this->cfg_file.get_cif_name(), this->cfg_file.get_cif_line_number()), e);
   }
 }
 
@@ -966,7 +965,7 @@ bool thconfig::get_outcs_mag_decl(double year, double & decl, thobjectsrc src)
     throw thexception(std::format("automatic declination calculation after {} not supported, please specify declination explicitly", thgeomag_minyear + thgeomag_step * (thgeomag_maxmindex + 3)));
   } catch (const std::exception& e) {
 	if (src.is_valid())
-		throw thexception(std::format("{} [{}]", src.name, src.line), e);
+		throw thexception(src, e);
 	else
 		throw e;
   }

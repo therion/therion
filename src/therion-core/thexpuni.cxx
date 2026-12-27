@@ -420,8 +420,7 @@ void thexpmap::export_kml(class thdb2dxm * maps, class thdb2dprj * prj)
   }
 
   if (maps == NULL) {
-    thwarning(std::format("{} [{}] -- no selected projection data -- {}",
-      this->src.name, this->src.line, this->projstr));
+    thwarning(this->src, std::format("no selected projection data -- {}", this->projstr));
     return;
   }
 
@@ -613,8 +612,7 @@ void thexpmap::export_bbox(class thdb2dxm * maps, class thdb2dprj * prj)
   }
 
   if (maps == NULL) {
-    thwarning(std::format("{} [{}] -- no selected projection data -- {}",
-      this->src.name, this->src.line, this->projstr));
+    thwarning(this->src, std::format("no selected projection data -- {}", this->projstr));
     return;
   }
 
@@ -707,8 +705,7 @@ void thexpmap::export_dxf(class thdb2dxm * maps, class thdb2dprj * /*prj*/) // T
 {
 
   if (maps == NULL) {
-    thwarning(std::format("{} [{}] -- no selected projection data -- {}",
-      this->src.name, this->src.line, this->projstr));
+    thwarning(this->src, std::format("no selected projection data -- {}", this->projstr));
     return;
   }
 

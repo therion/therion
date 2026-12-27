@@ -369,9 +369,9 @@ void thscan::check_stations()
 	  fix.station.id = thdb.db1d.get_station_id(fix.station, this->fsptr);
 	  if (fix.station.id == 0) {
 		if (fix.station.survey == nullptr)
-		  throw thexception(std::format("{} -- station doesn't exist -- {}", this->throw_source(), fix.station.name));
+		  throw thexception({this->source, {thdiag_station(fix.station, this->fsptr)}}, std::format("station doesn't exist -- {}", fix.station.name));
 		else
-		  throw thexception(std::format("{} -- station doesn't exist -- {}@{}", this->throw_source(), fix.station.name, fix.station.survey));
+		  throw thexception({this->source, {thdiag_station(fix.station, this->fsptr)}}, std::format("station doesn't exist -- {}@{}", fix.station.name, fix.station.survey));
 	  }
 	}
   }
@@ -410,7 +410,7 @@ thdb3ddata * thscan::get_3d() {
     }
   }
   catch (const std::exception& e) {
-	throw thexception(std::format("{} -- error reading {}", this->throw_source(), this->datasrc), e);
+	throw thexception(this->source, std::format("error reading {}", this->datasrc), e);
   }
 
   // TODO: inicializujeme transformaciu

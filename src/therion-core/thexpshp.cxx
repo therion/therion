@@ -553,8 +553,7 @@ void thexpmap::export_shp(class thdb2dxm * maps, class thdb2dprj * prj)
 {
 
   if (maps == NULL) {
-    thwarning(std::format("{} [{}] -- no selected projection data -- {}",
-      this->src.name, this->src.line, this->projstr));
+    thwarning(this->src, std::format("no selected projection data -- {}", this->projstr));
     return;
   }
 
