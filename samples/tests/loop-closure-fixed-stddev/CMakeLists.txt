@@ -6,8 +6,7 @@ add_custom_command(
     OUTPUT database.sql
     DEPENDS therion thconfig therion.ini
     COMMAND ${CMAKE_COMMAND} -E env "THERION=${CMAKE_CURRENT_BINARY_DIR}"
-            ${CMAKE_CROSSCOMPILING_EMULATOR} $<TARGET_FILE:therion>
-            --reproducible-output thconfig
+            $<TARGET_FILE:therion> --reproducible-output thconfig
     WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
 )
 
