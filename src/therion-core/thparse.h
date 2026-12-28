@@ -35,7 +35,7 @@
 #include <cstdio>
 #include <span>
 #include <string>
-
+#include <vector>
 
 enum {
   TT_IMG_TYPE_UNKNOWN,
@@ -207,6 +207,7 @@ void thsplit_word(std::string * dword, std::string * drest, const char * src);
  */
  
 void thsplit_words(thmbuffer * dest, const char * src);
+std::vector<std::string_view> thsplit_words(std::string_view src);
 
 
 /**
@@ -216,6 +217,7 @@ void thsplit_words(thmbuffer * dest, const char * src);
  */
  
 void thsplit_strings(thmbuffer * dest, const char * src, const char separator);
+std::vector<std::string_view> thsplit_strings(std::string_view src, char separator);
 
 
 /**
