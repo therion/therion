@@ -99,6 +99,30 @@ TEST_CASE("sanitize_xml_id", "[string]")
     CHECK(sanitize_xml_id("!@#$%^&*()[X]") == "___________X_");
 }
 
+TEST_CASE("thsplit_words")
+{
+    CHECK(thsplit_words("").empty());
+    CHECK(thsplit_words(" \t\n\r").empty());
+
+    const auto words = thsplit_words("  first\tsecond\nthird  ");
+    const std::vector<std::string_view> expected{"first", "second", "third"};
+    CHECK(words == expected);
+}
+
+TEST_CASE("thsplit_strings")
+{
+    CHECK(thsplit_strings("", ':').empty());
+    CHECK(thsplit_strings("::::", ':').empty());
+
+    const auto parts = thsplit_strings("::first::second:", ':');
+    const std::vector<std::string_view> expected{"first", "second"};
+    CHECK(parts == expected);
+
+    const auto unsplit = thsplit_strings("single", ':');
+    const std::vector<std::string_view> single_expected{"single"};
+    CHECK(unsplit == single_expected);
+}
+
 TEST_CASE("thdecode")
 {
     CHECK(thdecode(TT_UTF_8, "äbc") == "\xC3\xA4" "bc");

@@ -46,6 +46,7 @@
 #include <Magick++/Image.h>
 
 #include <format>
+#include <ranges>
 
 thmbuffer thparse_mbuff;
 
@@ -178,6 +179,18 @@ void thsplit_words(thmbuffer * dest, const char * src)
   }
 }
 
+std::vector<std::string_view> thsplit_words(std::string_view src)
+{
+  const auto is_word_char = [](char ch) {
+    return static_cast<unsigned char>(ch) > 32;
+  };
+
+  return src
+    | std::views::chunk_by([&](char lhs, char rhs) { return is_word_char(lhs) == is_word_char(rhs); })
+    | std::views::filter([&](const auto& chunk) { return is_word_char(chunk.front()); })
+    | std::views::transform([](const auto& chunk) { return std::string_view{chunk}; })
+    | std::ranges::to<std::vector<std::string_view>>();
+}
 
 void thsplit_strings(thmbuffer * dest, const char * src, const char separator)
 {
@@ -211,6 +224,13 @@ void thsplit_strings(thmbuffer * dest, const char * src, const char separator)
     dest->append(s1);
 }
 
+std::vector<std::string_view> thsplit_strings(std::string_view src, const char separator)
+{
+  return std::views::split(src, separator)
+    | std::views::filter([](const auto& substr) { return !substr.empty(); })
+    | std::views::transform([](const auto& substr) { return std::string_view{substr}; })
+    | std::ranges::to<std::vector<std::string_view>>();
+}
 
 void thsplit_paths(thmbuffer * dest, const char * src, char separator)
 {
