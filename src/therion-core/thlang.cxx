@@ -92,9 +92,9 @@ const char * thlang_getcxxid(int id) {
     return thlang_cxxids[id];
 }
 
-const thstok * thlang_get_text_table()
+std::span<const thstok> thlang_get_text_table()
 {
-  return &(thtt_texts[0]);
+  return thtt_texts;
 }
 
 void thlang_set_translation(char * lang, char * text, char * translation) {
