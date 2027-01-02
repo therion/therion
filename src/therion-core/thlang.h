@@ -32,6 +32,8 @@
 #include "thlangdata.h"
 #include "thstok.h"
 
+#include <span>
+
 const char * thT(const char * txt, int lng = THLANG_UNKNOWN);
 
 int thlang_parse(const char * str);
@@ -42,7 +44,7 @@ const char * thlang_getcxxid(int id);
 
 int thlang_getlang(int lng);
 
-const thstok * thlang_get_text_table();
+std::span<const thstok> thlang_get_text_table();
 
 void thlang_set_translation(char * lang, char * text, char * translation);
 

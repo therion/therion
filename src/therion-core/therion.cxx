@@ -115,7 +115,7 @@ void thprint_environment() {
 void thprint_xtherion() {
   bool already_exported;
   int i, j, l;
-  const char * lngstr, *trnstr, * tsrc;
+  const char * lngstr, *trnstr;
   std::string tss;
   thprint("set xth(point_types) {\n");
   for(i = 0; thtt_point_types[i].tok != TT_POINT_TYPE_UNKNOWN; i++) {
@@ -159,9 +159,10 @@ void thprint_xtherion() {
   thprint("}\n");
 
   tss = "";
-  const thstok * x = thlang_get_text_table();
-  while (x->s != NULL) {
-    tsrc = x->s;
+  for (const auto& [tsrc, token] : thlang_get_text_table()) {
+    if (tsrc == nullptr) {
+      break;
+    }
     l = 0;
     lngstr = thlang_getid(l);
     while (strlen(lngstr) > 0) {
@@ -178,7 +179,6 @@ void thprint_xtherion() {
       l++;
       lngstr = thlang_getid(l);
     }      
-    x = &(x[1]);
   }
   thprint(std::format("\n{}", tss));
 }
